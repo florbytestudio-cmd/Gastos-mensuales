@@ -1435,6 +1435,22 @@ function generarCuotas(){
           cat: 'tarjeta', fecha: iso(N), nota: `Comisión por diferir · ${m.desc}`, metodo: 'credito', tarjetaId: null, tjNombre: nombreTj(t), creado: 0 });
       }
     });
+    // Compras a meses tomadas del estado de cuenta (sin gasto capturado): sus mensualidades también suman al mes
+    (t.msi || []).forEach(m => {
+      if (!m.enTotales) return;
+      const vq = (k, fecha, monto) => out.push({ id: `qm:${t.id}:${m.id}:${k}`, virtual: true, srcId: null, planId: null, monto: r2(monto),
+        cat: 'tarjeta', fecha, nota: `${m.desc} · pago ${k} de ${m.total}`, metodo: 'credito', tarjetaId: null, tjNombre: nombreTj(t), creado: 0 });
+      (m.hist || []).forEach(h => vq(h.k, h.fecha, h.monto));
+      let saldo = m.saldoRef, N = parse(m.corteRef), h = m.facturados || 0, pi = 0;
+      while (h < m.total && saldo > 0.005){
+        N = corteSiguiente(t, N);
+        let q, k;
+        if (m.pagos){ const p = m.pagos[pi++]; if (!p) break; q = p.q; k = p.k; }
+        else { q = h + 1 >= m.total ? saldo : Math.min(m.mensualidad, saldo); k = q; }
+        saldo = r2(saldo - k); h++;
+        vq(h, iso(N), q);
+      }
+    });
   });
   return out;
 }
@@ -2252,7 +2268,8 @@ function limiteDe(t, c){
 }
 const nombreTj = t => `${t.nombre}${t.term ? ' ·' + t.term : ''}`;
 const fCorta = d => fmtD(d, {day:'numeric', month:'short'}).replace('.', '');
-const cuotaDe = m => (m.hechos + 1 >= m.total) ? m.saldo : Math.min(m.mensualidad, m.saldo);
+// Planes con calendario del banco (p. ej. diferidos con intereses): pagos[] = [{q: pago del mes, k: capital que baja}]
+const cuotaDe = m => m.pagos ? ((m.pagos[m.pi || 0] || { q: m.saldo }).q) : (m.hechos + 1 >= m.total) ? m.saldo : Math.min(m.mensualidad, m.saldo);
 
 // Compras a MSI capturadas como gasto (se derivan, no se duplican)
 function msiDeGastos(t, hoy){
@@ -2309,15 +2326,22 @@ function simular(t, hoy = hoy0()){
   let stmt = { corte: c, total: ref.pagoCorte || 0, pagado: ref.pagado || 0, arrastre: 0, limite: limiteDe(t, c) };
   let periodo = ref.gastadoExtra || 0, cargos = periodo, extraVivo = periodo;
   let movCiclo = [];
-  let msi = [...(t.msi || []), ...msiDeGastos(t, hoy)]
-    .map(m => ({ ...m, hechos: m.facturados || 0, saldo: m.saldoRef, cRef: parse(m.corteRef) }))
+  // ref.completo: el punto de partida se tomó de un estado de cuenta completo, que ya incluye
+  // todas las compras a meses y los pagos hasta ese corte (no se vuelven a derivar de los gastos)
+  const c0 = c, completo = !!ref.completo;
+  let msi = [...(t.msi || []), ...msiDeGastos(t, hoy).filter(m => !completo || parse(m.corteRef) >= c0)]
+    .map(m => ({ ...m, hechos: m.facturados || 0, saldo: m.saldoRef, cRef: parse(m.corteRef), pi: 0 }))
     .filter(m => m.hechos < m.total && m.saldo > 0.005);
   const ev = [];
   G().forEach(g => {
     if (g.tarjetaId !== t.id || g.msiMeses > 1) return;   // las diferidas sí son cargos: el banco las "paga" con un abono
     const f = parse(g.fecha); if (f > c && f <= hoy) ev.push({ f, tipo: 'cargo', monto: g.monto, g });
   });
-  [...(t.abonos || []), ...abonosDiferido(t)].forEach(a => { const f = parse(a.fecha); if (f <= hoy) ev.push({ f, tipo: 'abono', monto: a.monto }); });
+  [...(t.abonos || []), ...abonosDiferido(t)].forEach(a => {
+    const f = parse(a.fecha);
+    if (a.enRef || (completo && f <= c0)) return;   // ya está contado en el punto de partida
+    if (f <= hoy) ev.push({ f, tipo: 'abono', monto: a.monto });
+  });
   ev.sort((a, b) => a.f - b.f || (a.tipo === 'cargo' ? -1 : 1));
   let i = 0;
   const aplicar = e => {
@@ -2330,7 +2354,10 @@ function simular(t, hoy = hoy0()){
   while (N <= hoy && guard++ < 240){
     while (i < ev.length && ev[i].f <= N) aplicar(ev[i++]);
     let cuotas = 0;
-    msi.forEach(m => { if (m.cRef < N){ const q = cuotaDe(m); cuotas += q + (m.hechos === 0 ? (m.comision || 0) : 0); m.saldo = r2(m.saldo - q); m.hechos++; } });
+    msi.forEach(m => { if (m.cRef < N){
+      const q = cuotaDe(m); cuotas += q + (m.hechos === 0 ? (m.comision || 0) : 0);
+      m.saldo = r2(m.saldo - (m.pagos ? (m.pagos[m.pi] || { k: q }).k : q)); if (m.pagos) m.pi++; m.hechos++;
+    } });
     msi = msi.filter(m => m.hechos < m.total && m.saldo > 0.005);
     const arrastre = facturado;
     const total = r2(facturado + periodo + cuotas);
@@ -2699,7 +2726,9 @@ $('#formM').addEventListener('submit', ev => {
   if (hechos >= total) return err('Los pagos hechos deben ser menos que el total');
   if (!(saldo > 0)) return err('Escribe el saldo que falta por pagar');
   if (!(mensualidad > 0)) return err('Escribe la mensualidad');
-  const item = { id: mCtx.id || 'm-' + uid(), desc, original: r2(original), saldoRef: r2(saldo), mensualidad: r2(mensualidad), total, facturados: hechos, corteRef: mCtx.corte };
+  const prev = mCtx.id ? ((state.tarjetas.find(t => t.id === mCtx.tarjetaId) || {}).msi || []).find(x => x.id === mCtx.id) : null;
+  const keep = prev ? Object.fromEntries(['enTotales', 'hist', 'diferido', 'totalPlan', 'deGasto', 'dePlan'].filter(k => prev[k] != null).map(k => [k, prev[k]])) : {};
+  const item = { ...keep, id: mCtx.id || 'm-' + uid(), desc, original: r2(original), saldoRef: r2(saldo), mensualidad: r2(mensualidad), total, facturados: hechos, corteRef: mCtx.corte };
   state.tarjetas = state.tarjetas.map(t => {
     if (t.id !== mCtx.tarjetaId) return t;
     const lst = t.msi || [];
