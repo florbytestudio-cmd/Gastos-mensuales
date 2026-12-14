@@ -572,12 +572,51 @@ mark.mv-hl{background:color-mix(in srgb,var(--c-luz) 40%,transparent);color:inhe
 #list.anim .mov, #list.anim .day-h, #list.anim .mv-grp{animation:mvIn .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 24ms)}
 .tabbar button .ti{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .tabbar button[aria-current="page"] .ti{transform:translateY(-2px) scale(1.12)}
-@media (min-width:900px){ .list{max-height:640px} }
-@media (max-width:899px){
-  body[data-tab="movs"] #list{max-height:none;overflow:visible}
-  .mv-tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--surface);margin:-8px -20px 12px;padding:8px 20px 10px;transition:box-shadow .2s}
-  .mv-tools.stuck{box-shadow:0 10px 18px -16px rgba(0,0,0,.45);border-bottom:1px solid var(--line)}
-  body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s cubic-bezier(.2,.7,.2,1) both}
+body[data-tab="movs"] #list{max-height:none;overflow:visible}
+.mv-tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--surface);margin:-8px -20px 12px;padding:8px 20px 10px;transition:box-shadow .2s}
+.mv-tools.stuck{box-shadow:0 10px 18px -16px rgba(0,0,0,.45);border-bottom:1px solid var(--line)}
+body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s cubic-bezier(.2,.7,.2,1) both}
+.tabbar kbd{display:none}
+/* ---- Computadora: secciones en una barra lateral (como las pestañas del celular) ---- */
+@media (min-width:900px){
+  body:not(.locked){padding-left:236px}
+  body:not(.locked) .tabbar{display:flex;flex-direction:column;gap:4px;position:fixed;top:0;bottom:0;left:0;width:236px;z-index:6;
+    padding:22px 14px;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto}
+  .tabbar::before{content:"Mis gastos";font-size:1.35rem;font-weight:800;letter-spacing:-.02em;padding:4px 12px 18px}
+  .tabbar button{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:11px 12px;border-radius:12px;
+    font-weight:600;font-size:.98rem;color:var(--ink-2);text-align:left;position:relative;transition:background .2s,color .2s}
+  .tabbar button:hover{background:var(--surface-2);color:var(--ink)}
+  .tabbar button .ti{font-size:1.2rem;width:26px;text-align:center;filter:grayscale(1);opacity:.75;transition:filter .2s,opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+  .tabbar button[aria-current="page"]{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--ink)}
+  .tabbar button[aria-current="page"]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+  .tabbar button[aria-current="page"] .ti{filter:none;opacity:1;transform:scale(1.12)}
+  .tabbar button kbd{display:inline-block;margin-left:auto;font-weight:600;font-size:.72rem;line-height:1;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:3px 6px;opacity:.7}
+  .tabbar .dot{width:9px;height:9px;border-radius:50%;background:var(--up);position:absolute;left:34px;top:9px;border:2px solid var(--surface)}
+  .top .brand{display:none}
+  .wrap [data-sec]:not(.on){display:none !important}
+  .wrap [data-sub]:not(.sub-on){display:none !important}
+  .grid.lower{grid-template-columns:1fr !important}
+  .subseg.on{display:flex;gap:8px;margin:0 0 14px}
+  .subseg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.9rem;color:var(--ink-2);transition:background .2s,color .2s}
+  .subseg button:hover{color:var(--ink)}
+  .subseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  section.grid + section.grid{margin-top:0}
+  body[data-tab="casa"] .top .seg, body[data-tab="casa"] #btnBudget{display:none}
+  body[data-tab="tarjetas"] .top .seg, body[data-tab="tarjetas"] .top .nav{display:none}
+  body[data-tab="fijos"] .top .seg, body[data-tab="fijos"] #btnBudget{display:none}
+  body[data-tab="movs"] #btnBudget{display:none}
+  /* una tarjeta a la vez, con selector arriba (como en el celular) */
+  .tj-pick-row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .tj-pick-row button{flex:none;border:2px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 16px;text-align:left;display:grid;gap:2px;position:relative;transition:transform .15s,border-color .2s,background .2s}
+  .tj-pick-row button:hover{border-color:color-mix(in srgb,var(--cc) 50%,var(--line))}
+  .tj-pick-row button:active{transform:scale(.97)}
+  .tj-pick-row button b{font-size:.92rem;font-weight:700}
+  .tj-pick-row button small{font-size:.78rem;color:var(--ink-2)}
+  .tj-pick-row button[aria-pressed="true"]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,var(--surface))}
+  .tj-pick-row button.warn small{color:var(--up);font-weight:600}
+  .tj-grid{grid-template-columns:minmax(0,860px)}
+  .tj-grid > .tj:not(.sel){display:none}
+  .tj-grid > .tj.sel{animation:secIn .3s ease both}
 }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
@@ -3700,6 +3739,7 @@ function aplicarSecciones(){
   document.querySelectorAll('.wrap [data-sec]').forEach(el => el.classList.toggle('on', el.dataset.sec === tab));
   document.querySelectorAll('.wrap [data-sub]').forEach(el => el.classList.toggle('sub-on', el.dataset.sub === sub));
   document.querySelectorAll('#tabbar [data-t]').forEach(b => { if (b.dataset.t === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  [...document.querySelectorAll('#tabbar [data-t]')].filter(b => getComputedStyle(b).display !== 'none').forEach((b, i) => { const k = b.querySelector('kbd'); if (k) k.textContent = i + 1; });
   document.querySelectorAll('#subseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === sub));
 }
 function irA(t){
@@ -3709,7 +3749,18 @@ function irA(t){
   if (t === 'movs'){ mvAnim = true; renderMovs(); }
   aplicarSecciones(); window.scrollTo(0, 0);
 }
-document.querySelectorAll('#tabbar [data-t]').forEach(b => b.addEventListener('click', () => irA(b.dataset.t)));
+document.querySelectorAll('#tabbar [data-t]').forEach((b, i) => {
+  b.addEventListener('click', () => irA(b.dataset.t));
+  b.title = `${b.textContent.trim()} (tecla ${i + 1})`;
+  b.append(Object.assign(document.createElement('kbd'), { textContent: i + 1 }));
+});
+// En computadora: teclas 1–5 para cambiar de sección (si no estás escribiendo)
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || window.innerWidth < 900 || document.body.classList.contains('locked')) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  const b = [...document.querySelectorAll('#tabbar [data-t]')].filter(x => getComputedStyle(x).display !== 'none')[+e.key - 1];
+  if (b){ e.preventDefault(); irA(b.dataset.t); }
+});
 document.querySelectorAll('#subseg button').forEach(b => b.addEventListener('click', () => { sub = b.dataset.s; guardarUI(); aplicarSecciones(); }));
 
 function renderPagoTarjetas(){
@@ -3729,8 +3780,7 @@ function renderPagoTarjetas(){
   box.setAttribute('aria-label', `A pagar en tarjetas en los próximos cortes: ${money.format(t.est)}. Ver tarjetas`);
 }
 $('#tjRes').addEventListener('click', () => {
-  if (window.innerWidth < 900) irA('tarjetas');
-  else document.querySelector('[data-sec="tarjetas"]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  irA('tarjetas');
 });
 function renderAtajos(){
   const box = $('#atajos'); box.innerHTML = '';
