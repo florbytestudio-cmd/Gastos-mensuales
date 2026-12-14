@@ -618,6 +618,37 @@ body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s
   .tj-grid > .tj:not(.sel){display:none}
   .tj-grid > .tj.sel{animation:secIn .3s ease both}
 }
+/* ---- Tema navideño (1 dic – 6 ene; se apaga en Ajustes) ---- */
+body.navidad{--bg:#F6F1E9;--surface-2:#F9F4EE;--line:#E8DDCF;--accent:#B8262F;--accent-ink:#FFFFFF;--nieve:#A9C2D3;--wire:#1E5B3E;--pino:#1F7A4D}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) body.navidad{--bg:#0B1613;--surface:#12211D;--surface-2:#172A25;--line:#244039;--accent:#FF5C61;--accent-ink:#2A0507;--nieve:#FFFFFF;--wire:#3E8E66;--pino:#4CC47E} }
+:root[data-theme="dark"] body.navidad{--bg:#0B1613;--surface:#12211D;--surface-2:#172A25;--line:#244039;--accent:#FF5C61;--accent-ink:#2A0507;--nieve:#FFFFFF;--wire:#3E8E66;--pino:#4CC47E}
+body.navidad{background-image:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 40%),radial-gradient(circle at 88% 30%,color-mix(in srgb,var(--pino) 8%,transparent),transparent 45%);background-attachment:fixed}
+.nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body.navidad .wrap{position:relative;z-index:1}
+.luces{display:none}
+body.navidad .luces{display:block;position:relative;height:30px;margin:-10px 0 6px;
+  background:radial-gradient(ellipse 60% 9px at 50% 0,transparent 0 96%,var(--wire) 97% 100%,transparent 101%) 0 2px/30px 12px repeat-x}
+body.navidad .luces::before, body.navidad .luces::after{content:"";position:absolute;inset:0}
+body.navidad .luces::before{background:
+  radial-gradient(5px 7px at 50% 19px,#FF4D5A 0 96%,transparent 100%) 0 0/120px 30px repeat-x,
+  radial-gradient(5px 7px at 50% 19px,#2EC4B6 0 96%,transparent 100%) 60px 0/120px 30px repeat-x;
+  filter:drop-shadow(0 0 5px rgba(255,120,120,.8));animation:foco 1.4s ease-in-out infinite alternate}
+body.navidad .luces::after{background:
+  radial-gradient(5px 7px at 50% 19px,#FFC93C 0 96%,transparent 100%) 30px 0/120px 30px repeat-x,
+  radial-gradient(5px 7px at 50% 19px,#5AA9FF 0 96%,transparent 100%) 90px 0/120px 30px repeat-x;
+  filter:drop-shadow(0 0 5px rgba(255,214,120,.85));animation:foco 1.4s ease-in-out infinite alternate-reverse}
+@keyframes foco{from{opacity:1}to{opacity:.3}}
+.navi-msg{display:none}
+body.navidad .navi-msg:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);animation:mvIn .5s ease both}
+body.navidad .panel{background:repeating-linear-gradient(-45deg,#C8323A 0 8px,#FFFFFF 8px 12px,var(--pino) 12px 20px,#FFFFFF 20px 24px) top/100% 5px no-repeat,var(--surface)}
+body.navidad .panel h2::after{content:" ❄";color:var(--nieve);font-size:.85em}
+body.navidad .fab{background:linear-gradient(135deg,#D7353D,#9E1B22);color:#fff;box-shadow:0 10px 24px -8px rgba(184,38,47,.6),0 0 0 3px color-mix(in srgb,#F4C430 55%,transparent)}
+body.navidad .top .brand::after{content:" 🎄"}
+@media (min-width:900px){ body.navidad .tabbar::before{content:"🎄 Mis gastos"} body.navidad .tabbar{background:linear-gradient(180deg,color-mix(in srgb,var(--pino) 9%,var(--surface)),var(--surface) 40%)} }
+body.navidad .total{background:linear-gradient(100deg,var(--ink) 0 40%,#C8323A 50%,var(--ink) 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s ease-in-out infinite}
+body.navidad .total .cents{-webkit-text-fill-color:var(--ink-2)}
+@keyframes brillo{0%,70%{background-position:100% 0}100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -634,6 +665,7 @@ body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s
   </form>
 </section>
 <div class="wrap">
+  <div class="luces" aria-hidden="true"></div>
   <header class="top">
     <div>
       <h1 class="brand">Mis gastos</h1>
@@ -654,6 +686,7 @@ body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s
 
   <div class="atajos" id="atajos" data-sec="resumen"></div>
   <section class="hero" aria-live="polite" data-sec="resumen" id="heroBox">
+    <p class="navi-msg" id="naviMsg" hidden></p>
     <p class="period" id="periodLabel"></p>
     <p class="total num" id="total"></p>
     <p class="delta" id="delta"></p>
@@ -1101,6 +1134,7 @@ body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s
         <p class="auth-msg" id="ajPMsg" role="status"></p>
       </div>
     </details>
+    <label class="aj-mod" id="ajNavWrap"><input type="checkbox" id="ajNavidad"><span>Tema navideño 🎄</span><small>Nieve, luces y colores de temporada. Solo del 1 de diciembre al 6 de enero; se aplica al momento.</small></label>
     <p class="sub" id="ajNota" style="margin:0;color:var(--ink-2);font-size:.84rem">Ocultar algo no borra tus datos; vuelve a activarlo cuando quieras.</p>
     <p class="err" id="ajErr"></p>
     <div class="actions">
@@ -3483,6 +3517,7 @@ const dlgAj = $('#dlgAj'); let ajMets = [];
 function abrirAjustes(){
   const m = MP();
   $('#ajNombre').value = (state.perfil && state.perfil.nombre) || '';
+  $('#ajNavWrap').hidden = !enTemporada(); $('#ajNavidad').checked = navidadActiva();
   const mods = $('#ajMods'); mods.innerHTML = '';
   MOD_INFO.forEach(([k, n, d]) => {
     const l = document.createElement('label'); l.className = 'aj-mod';
@@ -3710,6 +3745,61 @@ if ('IntersectionObserver' in window){
   const centinela = document.createElement('div'); centinela.style.height = '1px'; $('#mvTools').before(centinela);
   new IntersectionObserver(([en]) => $('#mvTools').classList.toggle('stuck', !en.isIntersecting && en.boundingClientRect.top < 0)).observe(centinela);
 }
+
+// ---------- tema navideño ----------
+const NAV_KEY = 'mis-gastos-navidad';
+const enTemporada = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+function navidadActiva(){ let v = null; try { v = localStorage.getItem(NAV_KEY); } catch(e){} return enTemporada() && v !== 'off'; }
+function mensajeNavidad(d = new Date()){
+  const y = d.getFullYear(), m = d.getMonth(), dia = d.getDate();
+  if (m === 0) return `🎆 ¡Feliz Año Nuevo ${y}!`;
+  if (dia < 24) return `🎅 Faltan ${25 - dia} días para Navidad`;
+  if (dia === 24) return '🌟 ¡Feliz Nochebuena!';
+  if (dia === 25) return '🎄 ¡Feliz Navidad!';
+  if (dia === 31) return `🥂 ¡Feliz fin de año! Mañana empieza ${y + 1}`;
+  return `✨ Felices fiestas · faltan ${32 - dia} días para ${y + 1}`;
+}
+function iniciarNieve(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop(){} };
+  const cv = document.createElement('canvas'); cv.className = 'nieve'; cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  const ctx = cv.getContext('2d'); let w = 0, h = 0, copos = [], raf = 0, last = 0, col = '#fff', tCol = 0;
+  const nuevo = arriba => ({ x: Math.random() * w, y: arriba ? -8 : Math.random() * h, r: .8 + Math.random() * 2.4, v: 16 + Math.random() * 34, a: Math.random() * 6.28, o: .35 + Math.random() * .5 });
+  const medir = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(70, Math.max(24, w * h / 20000)));
+    while (copos.length < n) copos.push(nuevo(false)); copos.length = n;
+  };
+  const paso = t => {
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    if (t - tCol > 1500){ col = getComputedStyle(document.body).getPropertyValue('--nieve').trim() || '#fff'; tCol = t; }
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = col;
+    for (const c of copos){
+      c.y += c.v * dt; c.a += dt * .9; c.x += Math.sin(c.a) * 14 * dt;
+      if (c.y > h + 6) Object.assign(c, nuevo(true));
+      ctx.globalAlpha = c.o; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1; raf = requestAnimationFrame(paso);
+  };
+  const vis = () => { cancelAnimationFrame(raf); last = 0; if (!document.hidden) raf = requestAnimationFrame(paso); };
+  medir(); addEventListener('resize', medir); document.addEventListener('visibilitychange', vis); vis();
+  return { stop(){ cancelAnimationFrame(raf); removeEventListener('resize', medir); document.removeEventListener('visibilitychange', vis); cv.remove(); } };
+}
+let nieve = null;
+function aplicarNavidad(){
+  const on = navidadActiva();
+  document.body.classList.toggle('navidad', on);
+  const msg = $('#naviMsg'); msg.hidden = !on; if (on) msg.textContent = mensajeNavidad();
+  if (on && !nieve) nieve = iniciarNieve();
+  else if (!on && nieve){ nieve.stop(); nieve = null; }
+}
+$('#ajNavidad').addEventListener('change', e => {
+  try { localStorage.setItem(NAV_KEY, e.target.checked ? 'on' : 'off'); } catch(err){}
+  aplicarNavidad();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicarNavidad(); });
+aplicarNavidad();
 
 // ---------- total con animación ----------
 let totalMostrado = null, totalRaf = 0;
