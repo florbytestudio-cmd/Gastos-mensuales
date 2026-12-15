@@ -618,12 +618,36 @@ body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s
   .tj-grid > .tj:not(.sel){display:none}
   .tj-grid > .tj.sel{animation:secIn .3s ease both}
 }
-/* ---- Tema navideño (1 dic – 6 ene; se apaga en Ajustes) ---- */
-body.navidad{--bg:#F6F1E9;--surface-2:#F9F4EE;--line:#E8DDCF;--accent:#B8262F;--accent-ink:#FFFFFF;--nieve:#A9C2D3;--wire:#1E5B3E;--pino:#1F7A4D}
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) body.navidad{--bg:#0B1613;--surface:#12211D;--surface-2:#172A25;--line:#244039;--accent:#FF5C61;--accent-ink:#2A0507;--nieve:#FFFFFF;--wire:#3E8E66;--pino:#4CC47E} }
-:root[data-theme="dark"] body.navidad{--bg:#0B1613;--surface:#12211D;--surface-2:#172A25;--line:#244039;--accent:#FF5C61;--accent-ink:#2A0507;--nieve:#FFFFFF;--wire:#3E8E66;--pino:#4CC47E}
-body.navidad{background-image:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 40%),radial-gradient(circle at 88% 30%,color-mix(in srgb,var(--pino) 8%,transparent),transparent 45%);background-attachment:fixed}
+.temas{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.temas button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;font-weight:700;font-size:.92rem;
+  border:2px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 12px;transition:border-color .2s,transform .15s,background .2s}
+.temas button:active{transform:scale(.97)}
+.temas button small{grid-column:2;font-weight:500;font-size:.75rem;color:var(--ink-2)}
+.temas button .sw{grid-row:span 2;width:34px;height:34px;border-radius:10px;border:1px solid rgba(0,0,0,.12);position:relative;overflow:hidden}
+.temas button[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.sw-auto{background:linear-gradient(135deg,#E9EFEC 0 50%,#0E1817 50% 100%)}
+.sw-claro{background:linear-gradient(#FFFFFF 0 55%,#E9EFEC 55%)}
+.sw-oscuro{background:linear-gradient(#162322 0 55%,#0E1817 55%)}
+.sw-navidad{background:radial-gradient(circle at 30% 30%,#FF5C61 0 4px,transparent 5px),radial-gradient(circle at 70% 45%,#FFC93C 0 3px,transparent 4px),radial-gradient(circle at 45% 75%,#fff 0 2px,transparent 3px),linear-gradient(#12211D,#0B1613)}
+.tema-nota{color:var(--ink-2);font-size:.78rem}
+/* ---- Tema navideño (1 dic – 6 ene en automático, o elegido en Ajustes) ---- */
+body.navidad{--bg:#F6F1E9;--surface-2:#F9F4EE;--line:#E8DDCF;--accent:#B8262F;--accent-ink:#FFFFFF;--nieve:#A9C2D3;--wire:#1E5B3E;--pino:#1F7A4D;
+  --oro:#B08A1E;--oro-2:#7A5C0C;--oro-luz:#E2C266;--champan:var(--ink);--vidrio:rgba(255,255,255,.72);--bosque-1:#C9DDD0;--bosque-2:#DDE9E1;--resplandor:rgba(255,196,110,.22)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) body.navidad{--bg:#0A1512;--surface:#12211D;--surface-2:#172A25;--line:#244039;--accent:#FF5C61;--accent-ink:#2A0507;--nieve:#FFFFFF;--wire:#3E8E66;--pino:#4CC47E;
+  --oro:#E6C36A;--oro-2:#B8912C;--oro-luz:#FFF1C4;--champan:#F3E6C0;--vidrio:rgba(20,38,33,.62);--bosque-1:#06110E;--bosque-2:#0D1F1A;--resplandor:rgba(255,190,100,.16)} }
+:root[data-theme="dark"] body.navidad{--bg:#0A1512;--surface:#12211D;--surface-2:#172A25;--line:#244039;--accent:#FF5C61;--accent-ink:#2A0507;--nieve:#FFFFFF;--wire:#3E8E66;--pino:#4CC47E;
+  --oro:#E6C36A;--oro-2:#B8912C;--oro-luz:#FFF1C4;--champan:#F3E6C0;--vidrio:rgba(20,38,33,.62);--bosque-1:#06110E;--bosque-2:#0D1F1A;--resplandor:rgba(255,190,100,.16)}
+/* 3. luz cálida desde arriba y textura tipo terciopelo */
+.navi-bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 55% at 50% -8%,var(--resplandor),transparent 70%),radial-gradient(60% 40% at 12% 18%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),radial-gradient(60% 45% at 90% 35%,color-mix(in srgb,var(--pino) 9%,transparent),transparent 70%)}
+.navi-bg::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjkiIG51bU9jdGF2ZXM9IjIiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMSAgMCAwIDAgMCAxICAwIDAgMCAwIDEgIDAgMCAwIC41IDAiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgZmlsdGVyPSJ1cmwoI24pIi8+PC9zdmc+") repeat;opacity:.05;mix-blend-mode:overlay}
+/* 2. bosque de pinos al fondo */
+.bosque{position:fixed;left:0;right:0;bottom:0;height:clamp(110px,18vh,190px);pointer-events:none;z-index:0}
+.bosque::before, .bosque::after{content:"";position:absolute;inset:0;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-position:bottom left;mask-position:bottom left}
+.bosque::before{background:var(--bosque-2);-webkit-mask-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MDAgMTcwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMCAxNzBWMTQ0TDAgMTQ0LjBMNDAgMTQwLjFMODAgMTM4LjFMMTIwIDEzOS4wTDE2MCAxNDIuNEwyMDAgMTQ2LjZMMjQwIDE0OS41TDI4MCAxNDkuN0wzMjAgMTQ3LjFMMzYwIDE0Mi45TDQwMCAxMzkuM0w0NDAgMTM4LjBMNDgwIDEzOS43TDUyMCAxNDMuNUw1NjAgMTQ3LjVMNjAwIDE0OS44TDY0MCAxNDkuM0w2ODAgMTQ2LjFWMTcwWk0yNi4yIDgwLjdMMzkuNSAxMTUuN0wxMy4wIDExNS43Wk0yNi4yIDk1LjVMNDMuMyAxMjcuOEw5LjIgMTI3LjhaTTI2LjIgMTEwLjNMNDcuMSAxMzkuOUw1LjQgMTM5LjlaTTIzLjcgMTM4LjZoNS4wVjE0OC4waC01LjBaTTcyNi4yIDgwLjdMNzM5LjUgMTE1LjdMNzEzLjAgMTE1LjdaTTcyNi4yIDk1LjVMNzQzLjMgMTI3LjhMNzA5LjIgMTI3LjhaTTcyNi4yIDExMC4zTDc0Ny4xIDEzOS45TDcwNS40IDEzOS45Wk03MjMuNyAxMzguNmg1LjBWMTQ4LjBoLTUuMFpNNDAuNiA1OC41TDU2LjkgODguOUwyNC4zIDg4LjlaTTQwLjYgNzguMkw2MC43IDEwNS4wTDIwLjUgMTA1LjBaTTQwLjYgOTcuOUw2NC41IDEyMS4xTDE2LjcgMTIxLjFaTTQwLjYgMTE3LjZMNjguMyAxMzcuM0wxMi45IDEzNy4zWk0zNy4zIDEzNS41aDYuN1YxNDguMGgtNi43Wk03NDAuNiA1OC41TDc1Ni45IDg4LjlMNzI0LjMgODguOVpNNzQwLjYgNzguMkw3NjAuNyAxMDUuMEw3MjAuNSAxMDUuMFpNNzQwLjYgOTcuOUw3NjQuNSAxMjEuMUw3MTYuNyAxMjEuMVpNNzQwLjYgMTE3LjZMNzY4LjMgMTM3LjNMNzEyLjkgMTM3LjNaTTczNy4zIDEzNS41aDYuN1YxNDguMGgtNi43Wk00OC45IDQwLjlMNjguNCA3Ny4zTDI5LjQgNzcuM1pNNDguOSA2NC40TDczLjAgOTYuNkwyNC44IDk2LjZaTTQ4LjkgODguMEw3Ny41IDExNS45TDIwLjMgMTE1LjlaTTQ4LjkgMTExLjZMODIuMSAxMzUuMUwxNS43IDEzNS4xWk00NC45IDEzMy4waDguMFYxNDguMGgtOC4wWk01MC43IDYxLjNMNjYuNSA5MC44TDM0LjkgOTAuOFpNNTAuNyA4MC4zTDcwLjIgMTA2LjRMMzEuMiAxMDYuNFpNNTAuNyA5OS40TDczLjkgMTIyLjBMMjcuNSAxMjIuMFpNNTAuNyAxMTguNUw3Ny42IDEzNy42TDIzLjggMTM3LjZaTTQ3LjUgMTM1LjloNi41VjE0OC4waC02LjVaTTYzLjUgNzEuMkw3Ny41IDk3LjNMNDkuNSA5Ny4zWk02My41IDg4LjFMODAuOCAxMTEuMUw0Ni4yIDExMS4xWk02My41IDEwNS4wTDg0LjAgMTI1LjBMNDMuMCAxMjUuMFpNNjMuNSAxMjEuOUw4Ny4zIDEzOC44TDM5LjcgMTM4LjhaTTYwLjYgMTM3LjJoNS43VjE0OC4waC01LjdaTTg2LjcgMzkuM0wxMDYuNSA3Ni4zTDY2LjkgNzYuM1pNODYuNyA2My4yTDExMS4xIDk1LjhMNjIuMiA5NS44Wk04Ni43IDg3LjFMMTE1LjcgMTE1LjRMNTcuNiAxMTUuNFpNODYuNyAxMTEuMEwxMjAuNCAxMzUuMEw1My4wIDEzNS4wWk04Mi42IDEzMi44aDguMVYxNDguMGgtOC4xWk0xMDUuNiA5MC40TDExNi45IDEyMC40TDk0LjMgMTIwLjRaTTEwNS42IDEwMy4xTDEyMC4yIDEzMC43TDkxLjAgMTMwLjdaTTEwNS42IDExNS44TDEyMy40IDE0MS4xTDg3LjggMTQxLjFaTTEwMy41IDEzOS45aDQuM1YxNDguMGgtNC4zWk0yMjYuNyA0NS44TDI0NS4zIDgwLjVMMjA4LjEgODAuNVpNMjI2LjcgNjguM0wyNDkuNyA5OC45TDIwMy43IDk4LjlaTTIyNi43IDkwLjhMMjU0LjAgMTE3LjNMMTk5LjQgMTE3LjNaTTIyNi43IDExMy4yTDI1OC40IDEzNS43TDE5NS4wIDEzNS43Wk0yMjIuOSAxMzMuN2g3LjZWMTQ4LjBoLTcuNlpNMjU2LjAgNzcuMUwyNjguOSAxMDEuMkwyNDMuMSAxMDEuMlpNMjU2LjAgOTIuN0wyNzEuOSAxMTQuMEwyNDAuMCAxMTQuMFpNMjU2LjAgMTA4LjNMMjc0LjkgMTI2LjdMMjM3LjAgMTI2LjdaTTI1Ni4wIDEyMy45TDI3OC4wIDEzOS41TDIzNC4wIDEzOS41Wk0yNTMuMyAxMzguMWg1LjNWMTQ4LjBoLTUuM1pNMjk3LjIgODUuMUwzMDkuNSAxMTcuOEwyODQuOCAxMTcuOFpNMjk3LjIgOTguOUwzMTMuMSAxMjkuMUwyODEuMiAxMjkuMVpNMjk3LjIgMTEyLjhMMzE2LjcgMTQwLjRMMjc3LjcgMTQwLjRaTTI5NC44IDEzOS4yaDQuN1YxNDguMGgtNC43Wk0zMDMuNiA4Ni41TDMxNS42IDExOC41TDI5MS41IDExOC41Wk0zMDMuNiAxMDAuMEwzMTkuMSAxMjkuNkwyODguMCAxMjkuNlpNMzAzLjYgMTEzLjZMMzIyLjYgMTQwLjZMMjg0LjUgMTQwLjZaTTMwMS4zIDEzOS40aDQuNlYxNDguMGgtNC42Wk0zNTUuMiA3Ni4wTDM2OC4zIDEwMC41TDM0Mi4xIDEwMC41Wk0zNTUuMiA5MS45TDM3MS40IDExMy41TDMzOS4wIDExMy41Wk0zNTUuMiAxMDcuN0wzNzQuNCAxMjYuNEwzMzYuMCAxMjYuNFpNMzU1LjIgMTIzLjVMMzc3LjUgMTM5LjRMMzMyLjkgMTM5LjRaTTM1Mi41IDEzNy45aDUuNFYxNDguMGgtNS40Wk0zNzUuMSA0OC4xTDM5My4zIDgyLjFMMzU2LjkgODIuMVpNMzc1LjEgNzAuMUwzOTcuNiAxMDAuMUwzNTIuNyAxMDAuMVpNMzc1LjEgOTIuMUw0MDEuOCAxMTguMEwzNDguNCAxMTguMFpNMzc1LjEgMTE0LjBMNDA2LjEgMTM2LjBMMzQ0LjIgMTM2LjBaTTM3MS40IDEzNC4waDcuNFYxNDguMGgtNy40Wk00NTUuNyA4My4xTDQ2OC40IDExNi44TDQ0Mi45IDExNi44Wk00NTUuNyA5Ny4zTDQ3Mi4xIDEyOC41TDQzOS4yIDEyOC41Wk00NTUuNyAxMTEuNkw0NzUuOCAxNDAuMkw0MzUuNSAxNDAuMlpNNDUzLjIgMTM4LjloNC44VjE0OC4waC00LjhaTTU3OC44IDYxLjBMNTk0LjYgOTAuNkw1NjMuMCA5MC42Wk01NzguOCA4MC4xTDU5OC4zIDEwNi4yTDU1OS4yIDEwNi4yWk01NzguOCA5OS4zTDYwMi4xIDEyMS45TDU1NS41IDEyMS45Wk01NzguOCAxMTguNEw2MDUuOCAxMzcuNkw1NTEuOCAxMzcuNlpNNTc1LjYgMTM1LjhoNi41VjE0OC4waC02LjVaIi8+PC9zdmc+");mask-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MDAgMTcwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMCAxNzBWMTQ0TDAgMTQ0LjBMNDAgMTQwLjFMODAgMTM4LjFMMTIwIDEzOS4wTDE2MCAxNDIuNEwyMDAgMTQ2LjZMMjQwIDE0OS41TDI4MCAxNDkuN0wzMjAgMTQ3LjFMMzYwIDE0Mi45TDQwMCAxMzkuM0w0NDAgMTM4LjBMNDgwIDEzOS43TDUyMCAxNDMuNUw1NjAgMTQ3LjVMNjAwIDE0OS44TDY0MCAxNDkuM0w2ODAgMTQ2LjFWMTcwWk0yNi4yIDgwLjdMMzkuNSAxMTUuN0wxMy4wIDExNS43Wk0yNi4yIDk1LjVMNDMuMyAxMjcuOEw5LjIgMTI3LjhaTTI2LjIgMTEwLjNMNDcuMSAxMzkuOUw1LjQgMTM5LjlaTTIzLjcgMTM4LjZoNS4wVjE0OC4waC01LjBaTTcyNi4yIDgwLjdMNzM5LjUgMTE1LjdMNzEzLjAgMTE1LjdaTTcyNi4yIDk1LjVMNzQzLjMgMTI3LjhMNzA5LjIgMTI3LjhaTTcyNi4yIDExMC4zTDc0Ny4xIDEzOS45TDcwNS40IDEzOS45Wk03MjMuNyAxMzguNmg1LjBWMTQ4LjBoLTUuMFpNNDAuNiA1OC41TDU2LjkgODguOUwyNC4zIDg4LjlaTTQwLjYgNzguMkw2MC43IDEwNS4wTDIwLjUgMTA1LjBaTTQwLjYgOTcuOUw2NC41IDEyMS4xTDE2LjcgMTIxLjFaTTQwLjYgMTE3LjZMNjguMyAxMzcuM0wxMi45IDEzNy4zWk0zNy4zIDEzNS41aDYuN1YxNDguMGgtNi43Wk03NDAuNiA1OC41TDc1Ni45IDg4LjlMNzI0LjMgODguOVpNNzQwLjYgNzguMkw3NjAuNyAxMDUuMEw3MjAuNSAxMDUuMFpNNzQwLjYgOTcuOUw3NjQuNSAxMjEuMUw3MTYuNyAxMjEuMVpNNzQwLjYgMTE3LjZMNzY4LjMgMTM3LjNMNzEyLjkgMTM3LjNaTTczNy4zIDEzNS41aDYuN1YxNDguMGgtNi43Wk00OC45IDQwLjlMNjguNCA3Ny4zTDI5LjQgNzcuM1pNNDguOSA2NC40TDczLjAgOTYuNkwyNC44IDk2LjZaTTQ4LjkgODguMEw3Ny41IDExNS45TDIwLjMgMTE1LjlaTTQ4LjkgMTExLjZMODIuMSAxMzUuMUwxNS43IDEzNS4xWk00NC45IDEzMy4waDguMFYxNDguMGgtOC4wWk01MC43IDYxLjNMNjYuNSA5MC44TDM0LjkgOTAuOFpNNTAuNyA4MC4zTDcwLjIgMTA2LjRMMzEuMiAxMDYuNFpNNTAuNyA5OS40TDczLjkgMTIyLjBMMjcuNSAxMjIuMFpNNTAuNyAxMTguNUw3Ny42IDEzNy42TDIzLjggMTM3LjZaTTQ3LjUgMTM1LjloNi41VjE0OC4waC02LjVaTTYzLjUgNzEuMkw3Ny41IDk3LjNMNDkuNSA5Ny4zWk02My41IDg4LjFMODAuOCAxMTEuMUw0Ni4yIDExMS4xWk02My41IDEwNS4wTDg0LjAgMTI1LjBMNDMuMCAxMjUuMFpNNjMuNSAxMjEuOUw4Ny4zIDEzOC44TDM5LjcgMTM4LjhaTTYwLjYgMTM3LjJoNS43VjE0OC4waC01LjdaTTg2LjcgMzkuM0wxMDYuNSA3Ni4zTDY2LjkgNzYuM1pNODYuNyA2My4yTDExMS4xIDk1LjhMNjIuMiA5NS44Wk04Ni43IDg3LjFMMTE1LjcgMTE1LjRMNTcuNiAxMTUuNFpNODYuNyAxMTEuMEwxMjAuNCAxMzUuMEw1My4wIDEzNS4wWk04Mi42IDEzMi44aDguMVYxNDguMGgtOC4xWk0xMDUuNiA5MC40TDExNi45IDEyMC40TDk0LjMgMTIwLjRaTTEwNS42IDEwMy4xTDEyMC4yIDEzMC43TDkxLjAgMTMwLjdaTTEwNS42IDExNS44TDEyMy40IDE0MS4xTDg3LjggMTQxLjFaTTEwMy41IDEzOS45aDQuM1YxNDguMGgtNC4zWk0yMjYuNyA0NS44TDI0NS4zIDgwLjVMMjA4LjEgODAuNVpNMjI2LjcgNjguM0wyNDkuNyA5OC45TDIwMy43IDk4LjlaTTIyNi43IDkwLjhMMjU0LjAgMTE3LjNMMTk5LjQgMTE3LjNaTTIyNi43IDExMy4yTDI1OC40IDEzNS43TDE5NS4wIDEzNS43Wk0yMjIuOSAxMzMuN2g3LjZWMTQ4LjBoLTcuNlpNMjU2LjAgNzcuMUwyNjguOSAxMDEuMkwyNDMuMSAxMDEuMlpNMjU2LjAgOTIuN0wyNzEuOSAxMTQuMEwyNDAuMCAxMTQuMFpNMjU2LjAgMTA4LjNMMjc0LjkgMTI2LjdMMjM3LjAgMTI2LjdaTTI1Ni4wIDEyMy45TDI3OC4wIDEzOS41TDIzNC4wIDEzOS41Wk0yNTMuMyAxMzguMWg1LjNWMTQ4LjBoLTUuM1pNMjk3LjIgODUuMUwzMDkuNSAxMTcuOEwyODQuOCAxMTcuOFpNMjk3LjIgOTguOUwzMTMuMSAxMjkuMUwyODEuMiAxMjkuMVpNMjk3LjIgMTEyLjhMMzE2LjcgMTQwLjRMMjc3LjcgMTQwLjRaTTI5NC44IDEzOS4yaDQuN1YxNDguMGgtNC43Wk0zMDMuNiA4Ni41TDMxNS42IDExOC41TDI5MS41IDExOC41Wk0zMDMuNiAxMDAuMEwzMTkuMSAxMjkuNkwyODguMCAxMjkuNlpNMzAzLjYgMTEzLjZMMzIyLjYgMTQwLjZMMjg0LjUgMTQwLjZaTTMwMS4zIDEzOS40aDQuNlYxNDguMGgtNC42Wk0zNTUuMiA3Ni4wTDM2OC4zIDEwMC41TDM0Mi4xIDEwMC41Wk0zNTUuMiA5MS45TDM3MS40IDExMy41TDMzOS4wIDExMy41Wk0zNTUuMiAxMDcuN0wzNzQuNCAxMjYuNEwzMzYuMCAxMjYuNFpNMzU1LjIgMTIzLjVMMzc3LjUgMTM5LjRMMzMyLjkgMTM5LjRaTTM1Mi41IDEzNy45aDUuNFYxNDguMGgtNS40Wk0zNzUuMSA0OC4xTDM5My4zIDgyLjFMMzU2LjkgODIuMVpNMzc1LjEgNzAuMUwzOTcuNiAxMDAuMUwzNTIuNyAxMDAuMVpNMzc1LjEgOTIuMUw0MDEuOCAxMTguMEwzNDguNCAxMTguMFpNMzc1LjEgMTE0LjBMNDA2LjEgMTM2LjBMMzQ0LjIgMTM2LjBaTTM3MS40IDEzNC4waDcuNFYxNDguMGgtNy40Wk00NTUuNyA4My4xTDQ2OC40IDExNi44TDQ0Mi45IDExNi44Wk00NTUuNyA5Ny4zTDQ3Mi4xIDEyOC41TDQzOS4yIDEyOC41Wk00NTUuNyAxMTEuNkw0NzUuOCAxNDAuMkw0MzUuNSAxNDAuMlpNNDUzLjIgMTM4LjloNC44VjE0OC4waC00LjhaTTU3OC44IDYxLjBMNTk0LjYgOTAuNkw1NjMuMCA5MC42Wk01NzguOCA4MC4xTDU5OC4zIDEwNi4yTDU1OS4yIDEwNi4yWk01NzguOCA5OS4zTDYwMi4xIDEyMS45TDU1NS41IDEyMS45Wk01NzguOCAxMTguNEw2MDUuOCAxMzcuNkw1NTEuOCAxMzcuNlpNNTc1LjYgMTM1LjhoNi41VjE0OC4waC02LjVaIi8+PC9zdmc+");-webkit-mask-size:700px 100%;mask-size:700px 100%;bottom:18px}
+.bosque::after{background:var(--bosque-1);-webkit-mask-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTcwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMCAxNzBWMTU4TDAgMTU4LjBMNDAgMTU0LjhMODAgMTUyLjZMMTIwIDE1Mi4wTDE2MCAxNTMuM0wyMDAgMTU1LjlMMjQwIDE1OS4yTDI4MCAxNjIuMkwzMjAgMTYzLjhMMzYwIDE2My43TDQwMCAxNjEuOUw0NDAgMTU4LjhMNDgwIDE1NS42TDUyMCAxNTMuMEw1NjAgMTUyLjBMNjAwIDE1Mi44TDY0MCAxNTUuMkw2ODAgMTU4LjRMNzIwIDE2MS41TDc2MCAxNjMuNkw4MDAgMTYzLjlMODQwIDE2Mi41TDg4MCAxNTkuN1YxNzBaTTUzLjYgNDEuMEw3NS43IDgyLjFMMzEuNiA4Mi4xWk01My42IDY3LjZMODAuOCAxMDMuOUwyNi40IDEwMy45Wk01My42IDk0LjJMODYuMCAxMjUuN0wyMS4zIDEyNS43Wk01My42IDEyMC45TDkxLjEgMTQ3LjVMMTYuMSAxNDcuNVpNNDkuMSAxNDUuMWg5LjBWMTYyLjBoLTkuMFpNOTUzLjYgNDEuMEw5NzUuNyA4Mi4xTDkzMS42IDgyLjFaTTk1My42IDY3LjZMOTgwLjggMTAzLjlMOTI2LjQgMTAzLjlaTTk1My42IDk0LjJMOTg2LjAgMTI1LjdMOTIxLjMgMTI1LjdaTTk1My42IDEyMC45TDk5MS4xIDE0Ny41TDkxNi4xIDE0Ny41Wk05NDkuMSAxNDUuMWg5LjBWMTYyLjBoLTkuMFpNNTYuNSA1MC4zTDc2LjkgODguM0wzNi4yIDg4LjNaTTU2LjUgNzQuOUw4MS42IDEwOC40TDMxLjQgMTA4LjRaTTU2LjUgOTkuNEw4Ni40IDEyOC41TDI2LjYgMTI4LjVaTTU2LjUgMTI0LjBMOTEuMSAxNDguNkwyMS45IDE0OC42Wk01Mi40IDE0Ni40aDguM1YxNjIuMGgtOC4zWk05NTYuNSA1MC4zTDk3Ni45IDg4LjNMOTM2LjIgODguM1pNOTU2LjUgNzQuOUw5ODEuNiAxMDguNEw5MzEuNCAxMDguNFpNOTU2LjUgOTkuNEw5ODYuNCAxMjguNUw5MjYuNiAxMjguNVpNOTU2LjUgMTI0LjBMOTkxLjEgMTQ4LjZMOTIxLjkgMTQ4LjZaTTk1Mi40IDE0Ni40aDguM1YxNjIuMGgtOC4zWk0xODUuNCA2MS4wTDIwMy44IDk1LjRMMTY3LjAgOTUuNFpNMTg1LjQgODMuMkwyMDguMSAxMTMuNUwxNjIuNyAxMTMuNVpNMTg1LjQgMTA1LjRMMjEyLjQgMTMxLjdMMTU4LjQgMTMxLjdaTTE4NS40IDEyNy43TDIxNi43IDE0OS45TDE1NC4xIDE0OS45Wk0xODEuNiAxNDcuOWg3LjVWMTYyLjBoLTcuNVpNMjgyLjcgMjYuNEwzMDcuNCA3Mi41TDI1OC4wIDcyLjVaTTI4Mi43IDU2LjJMMzEzLjIgOTYuOUwyNTIuMyA5Ni45Wk0yODIuNyA4Ni4xTDMxOS4wIDEyMS4zTDI0Ni41IDEyMS4zWk0yODIuNyAxMTUuOUwzMjQuOCAxNDUuN0wyNDAuNyAxNDUuN1pNMjc3LjcgMTQzLjBoMTAuMVYxNjIuMGgtMTAuMVpNMzM1LjIgMzMuMUwzNTguNiA3Ni45TDMxMS43IDc2LjlaTTMzNS4yIDYxLjRMMzY0LjEgMTAwLjFMMzA2LjIgMTAwLjFaTTMzNS4yIDg5LjhMMzY5LjYgMTIzLjNMMzAwLjcgMTIzLjNaTTMzNS4yIDExOC4yTDM3NS4xIDE0Ni41TDI5NS4yIDE0Ni41Wk0zMzAuNCAxNDMuOWg5LjZWMTYyLjBoLTkuNlpNMzg0LjggNjQuOUw0MDIuNSA5Ny45TDM2Ny4yIDk3LjlaTTM4NC44IDg2LjNMNDA2LjcgMTE1LjRMMzYzLjAgMTE1LjRaTTM4NC44IDEwNy42TDQxMC44IDEzMi45TDM1OC45IDEzMi45Wk0zODQuOCAxMjkuMEw0MTQuOSAxNTAuM0wzNTQuNyAxNTAuM1pNMzgxLjIgMTQ4LjRoNy4yVjE2Mi4waC03LjJaTTQ5My4wIDQxLjhMNTE0LjkgODIuN0w0NzEuMSA4Mi43Wk00OTMuMCA2OC4yTDUyMC4wIDEwNC4zTDQ2Ni4wIDEwNC4zWk00OTMuMCA5NC43TDUyNS4xIDEyNS45TDQ2MC44IDEyNS45Wk00OTMuMCAxMjEuMUw1MzAuMiAxNDcuNkw0NTUuNyAxNDcuNlpNNDg4LjUgMTQ1LjJoOC45VjE2Mi4waC04LjlaTTU3NS4wIDQ1LjJMNTk2LjMgODQuOUw1NTMuOCA4NC45Wk01NzUuMCA3MC45TDYwMS4zIDEwNi4wTDU0OC44IDEwNi4wWk01NzUuMCA5Ni42TDYwNi4yIDEyNy4wTDU0My44IDEyNy4wWk01NzUuMCAxMjIuM0w2MTEuMiAxNDguMEw1MzguOCAxNDguMFpNNTcwLjcgMTQ1LjdoOC43VjE2Mi4waC04LjdaTTYxMi40IDIwLjdMNjM4LjEgNjguOEw1ODYuNiA2OC44Wk02MTIuNCA1MS44TDY0NC4xIDk0LjJMNTgwLjYgOTQuMlpNNjEyLjQgODIuOUw2NTAuMSAxMTkuNkw1NzQuNiAxMTkuNlpNNjEyLjQgMTE0LjBMNjU2LjIgMTQ1LjBMNTY4LjYgMTQ1LjBaTTYwNy4xIDE0Mi4yaDEwLjVWMTYyLjBoLTEwLjVaIi8+PC9zdmc+");mask-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTcwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMCAxNzBWMTU4TDAgMTU4LjBMNDAgMTU0LjhMODAgMTUyLjZMMTIwIDE1Mi4wTDE2MCAxNTMuM0wyMDAgMTU1LjlMMjQwIDE1OS4yTDI4MCAxNjIuMkwzMjAgMTYzLjhMMzYwIDE2My43TDQwMCAxNjEuOUw0NDAgMTU4LjhMNDgwIDE1NS42TDUyMCAxNTMuMEw1NjAgMTUyLjBMNjAwIDE1Mi44TDY0MCAxNTUuMkw2ODAgMTU4LjRMNzIwIDE2MS41TDc2MCAxNjMuNkw4MDAgMTYzLjlMODQwIDE2Mi41TDg4MCAxNTkuN1YxNzBaTTUzLjYgNDEuMEw3NS43IDgyLjFMMzEuNiA4Mi4xWk01My42IDY3LjZMODAuOCAxMDMuOUwyNi40IDEwMy45Wk01My42IDk0LjJMODYuMCAxMjUuN0wyMS4zIDEyNS43Wk01My42IDEyMC45TDkxLjEgMTQ3LjVMMTYuMSAxNDcuNVpNNDkuMSAxNDUuMWg5LjBWMTYyLjBoLTkuMFpNOTUzLjYgNDEuMEw5NzUuNyA4Mi4xTDkzMS42IDgyLjFaTTk1My42IDY3LjZMOTgwLjggMTAzLjlMOTI2LjQgMTAzLjlaTTk1My42IDk0LjJMOTg2LjAgMTI1LjdMOTIxLjMgMTI1LjdaTTk1My42IDEyMC45TDk5MS4xIDE0Ny41TDkxNi4xIDE0Ny41Wk05NDkuMSAxNDUuMWg5LjBWMTYyLjBoLTkuMFpNNTYuNSA1MC4zTDc2LjkgODguM0wzNi4yIDg4LjNaTTU2LjUgNzQuOUw4MS42IDEwOC40TDMxLjQgMTA4LjRaTTU2LjUgOTkuNEw4Ni40IDEyOC41TDI2LjYgMTI4LjVaTTU2LjUgMTI0LjBMOTEuMSAxNDguNkwyMS45IDE0OC42Wk01Mi40IDE0Ni40aDguM1YxNjIuMGgtOC4zWk05NTYuNSA1MC4zTDk3Ni45IDg4LjNMOTM2LjIgODguM1pNOTU2LjUgNzQuOUw5ODEuNiAxMDguNEw5MzEuNCAxMDguNFpNOTU2LjUgOTkuNEw5ODYuNCAxMjguNUw5MjYuNiAxMjguNVpNOTU2LjUgMTI0LjBMOTkxLjEgMTQ4LjZMOTIxLjkgMTQ4LjZaTTk1Mi40IDE0Ni40aDguM1YxNjIuMGgtOC4zWk0xODUuNCA2MS4wTDIwMy44IDk1LjRMMTY3LjAgOTUuNFpNMTg1LjQgODMuMkwyMDguMSAxMTMuNUwxNjIuNyAxMTMuNVpNMTg1LjQgMTA1LjRMMjEyLjQgMTMxLjdMMTU4LjQgMTMxLjdaTTE4NS40IDEyNy43TDIxNi43IDE0OS45TDE1NC4xIDE0OS45Wk0xODEuNiAxNDcuOWg3LjVWMTYyLjBoLTcuNVpNMjgyLjcgMjYuNEwzMDcuNCA3Mi41TDI1OC4wIDcyLjVaTTI4Mi43IDU2LjJMMzEzLjIgOTYuOUwyNTIuMyA5Ni45Wk0yODIuNyA4Ni4xTDMxOS4wIDEyMS4zTDI0Ni41IDEyMS4zWk0yODIuNyAxMTUuOUwzMjQuOCAxNDUuN0wyNDAuNyAxNDUuN1pNMjc3LjcgMTQzLjBoMTAuMVYxNjIuMGgtMTAuMVpNMzM1LjIgMzMuMUwzNTguNiA3Ni45TDMxMS43IDc2LjlaTTMzNS4yIDYxLjRMMzY0LjEgMTAwLjFMMzA2LjIgMTAwLjFaTTMzNS4yIDg5LjhMMzY5LjYgMTIzLjNMMzAwLjcgMTIzLjNaTTMzNS4yIDExOC4yTDM3NS4xIDE0Ni41TDI5NS4yIDE0Ni41Wk0zMzAuNCAxNDMuOWg5LjZWMTYyLjBoLTkuNlpNMzg0LjggNjQuOUw0MDIuNSA5Ny45TDM2Ny4yIDk3LjlaTTM4NC44IDg2LjNMNDA2LjcgMTE1LjRMMzYzLjAgMTE1LjRaTTM4NC44IDEwNy42TDQxMC44IDEzMi45TDM1OC45IDEzMi45Wk0zODQuOCAxMjkuMEw0MTQuOSAxNTAuM0wzNTQuNyAxNTAuM1pNMzgxLjIgMTQ4LjRoNy4yVjE2Mi4waC03LjJaTTQ5My4wIDQxLjhMNTE0LjkgODIuN0w0NzEuMSA4Mi43Wk00OTMuMCA2OC4yTDUyMC4wIDEwNC4zTDQ2Ni4wIDEwNC4zWk00OTMuMCA5NC43TDUyNS4xIDEyNS45TDQ2MC44IDEyNS45Wk00OTMuMCAxMjEuMUw1MzAuMiAxNDcuNkw0NTUuNyAxNDcuNlpNNDg4LjUgMTQ1LjJoOC45VjE2Mi4waC04LjlaTTU3NS4wIDQ1LjJMNTk2LjMgODQuOUw1NTMuOCA4NC45Wk01NzUuMCA3MC45TDYwMS4zIDEwNi4wTDU0OC44IDEwNi4wWk01NzUuMCA5Ni42TDYwNi4yIDEyNy4wTDU0My44IDEyNy4wWk01NzUuMCAxMjIuM0w2MTEuMiAxNDguMEw1MzguOCAxNDguMFpNNTcwLjcgMTQ1LjdoOC43VjE2Mi4waC04LjdaTTYxMi40IDIwLjdMNjM4LjEgNjguOEw1ODYuNiA2OC44Wk02MTIuNCA1MS44TDY0NC4xIDk0LjJMNTgwLjYgOTQuMlpNNjEyLjQgODIuOUw2NTAuMSAxMTkuNkw1NzQuNiAxMTkuNlpNNjEyLjQgMTE0LjBMNjU2LjIgMTQ1LjBMNTY4LjYgMTQ1LjBaTTYwNy4xIDE0Mi4yaDEwLjVWMTYyLjBoLTEwLjVaIi8+PC9zdmc+");-webkit-mask-size:900px 100%;mask-size:900px 100%}
 .nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.nieve.frente{z-index:4}
 body.navidad .wrap{position:relative;z-index:1}
 .luces{display:none}
 body.navidad .luces{display:block;position:relative;height:30px;margin:-10px 0 6px;
@@ -638,17 +662,34 @@ body.navidad .luces::after{background:
   radial-gradient(5px 7px at 50% 19px,#5AA9FF 0 96%,transparent 100%) 90px 0/120px 30px repeat-x;
   filter:drop-shadow(0 0 5px rgba(255,214,120,.85));animation:foco 1.4s ease-in-out infinite alternate-reverse}
 @keyframes foco{from{opacity:1}to{opacity:.3}}
+/* saludo con estrella que brilla (5) */
 .navi-msg{display:none}
 body.navidad .navi-msg:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem;
-  color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);animation:mvIn .5s ease both}
-body.navidad .panel{background:repeating-linear-gradient(-45deg,#C8323A 0 8px,#FFFFFF 8px 12px,var(--pino) 12px 20px,#FFFFFF 20px 24px) top/100% 5px no-repeat,var(--surface)}
-body.navidad .panel h2::after{content:" ❄";color:var(--nieve);font-size:.85em}
-body.navidad .fab{background:linear-gradient(135deg,#D7353D,#9E1B22);color:#fff;box-shadow:0 10px 24px -8px rgba(184,38,47,.6),0 0 0 3px color-mix(in srgb,#F4C430 55%,transparent)}
+  color:var(--oro-2);background:color-mix(in srgb,var(--oro) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--oro) 55%,transparent);animation:mvIn .5s ease both}
+body.navidad .navi-msg:not([hidden])::after{content:"✦";color:var(--oro);font-size:1.05em;display:inline-block;animation:estrella 2.2s ease-in-out infinite;text-shadow:0 0 8px var(--oro-luz)}
+@keyframes estrella{0%,100%{transform:scale(.8) rotate(0);opacity:.6}50%{transform:scale(1.25) rotate(25deg);opacity:1}}
+/* 4. recuadros de vidrio esmerilado + 1. filo dorado */
+body.navidad .panel{background:repeating-linear-gradient(-45deg,#C8323A 0 8px,#FFFFFF 8px 12px,var(--pino) 12px 20px,#FFFFFF 20px 24px) top/100% 4px no-repeat,var(--vidrio);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  border-color:color-mix(in srgb,var(--oro) 45%,var(--line));box-shadow:0 1px 0 color-mix(in srgb,var(--oro-luz) 25%,transparent) inset,0 18px 40px -28px rgba(0,0,0,.6)}
+body.navidad .panel h2{color:var(--champan)}
+body.navidad .panel h2::after{content:" ❄";color:var(--oro);font-size:.8em}
+body.navidad .mv-tools{background:var(--vidrio);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.navidad .hero .tjres, body.navidad .stat, body.navidad .card{border-color:color-mix(in srgb,var(--oro) 35%,var(--line))}
+/* 1. total en dorado con brillo */
+body.navidad .total{background:linear-gradient(100deg,var(--oro-2) 0%,var(--oro) 35%,var(--oro-luz) 50%,var(--oro) 65%,var(--oro-2) 100%) 0 0/250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 5s ease-in-out infinite;filter:drop-shadow(0 2px 10px color-mix(in srgb,var(--oro) 25%,transparent))}
+body.navidad .total .cents{-webkit-text-fill-color:var(--oro-2);opacity:.85}
+@keyframes brillo{0%,60%{background-position:100% 0}100%{background-position:0 0}}
+body.navidad .fab{background:linear-gradient(135deg,#D7353D,#9E1B22);color:#fff;box-shadow:0 10px 24px -8px rgba(184,38,47,.6),0 0 0 3px color-mix(in srgb,var(--oro) 70%,transparent)}
 body.navidad .top .brand::after{content:" 🎄"}
-@media (min-width:900px){ body.navidad .tabbar::before{content:"🎄 Mis gastos"} body.navidad .tabbar{background:linear-gradient(180deg,color-mix(in srgb,var(--pino) 9%,var(--surface)),var(--surface) 40%)} }
-body.navidad .total{background:linear-gradient(100deg,var(--ink) 0 40%,#C8323A 50%,var(--ink) 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s ease-in-out infinite}
-body.navidad .total .cents{-webkit-text-fill-color:var(--ink-2)}
-@keyframes brillo{0%,70%{background-position:100% 0}100%{background-position:0 0}}
+@media (min-width:900px){
+  body.navidad .tabbar::before{content:"🎄 Mis gastos";color:var(--champan)}
+  body.navidad .tabbar{background:linear-gradient(180deg,color-mix(in srgb,var(--pino) 10%,var(--vidrio)),var(--vidrio) 45%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-right-color:color-mix(in srgb,var(--oro) 35%,var(--line))}
+  body.navidad .tabbar button[aria-current="page"]::before{background:linear-gradient(var(--oro-luz),var(--oro))}
+}
+body.navidad:not(.locked) .tabbar{border-top-color:color-mix(in srgb,var(--oro) 35%,var(--line))}
+.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -1123,6 +1164,15 @@ body.navidad .total .cents{-webkit-text-fill-color:var(--ink-2)}
   <form class="dlg" method="dialog" id="formAj" novalidate>
     <h3>Ajustes</h3>
     <label class="f">Tu nombre <input class="inp" id="ajNombre" maxlength="30" autocomplete="given-name"></label>
+    <div class="aj-grp"><b>Tema</b>
+      <div class="temas" id="ajTemas" role="radiogroup" aria-label="Tema de la app">
+        <button type="button" role="radio" data-tema="auto"><span class="sw sw-auto"></span>Automático<small>Como tu dispositivo</small></button>
+        <button type="button" role="radio" data-tema="claro"><span class="sw sw-claro"></span>Claro<small>Fondo blanco</small></button>
+        <button type="button" role="radio" data-tema="oscuro"><span class="sw sw-oscuro"></span>Oscuro<small>Fondo negro</small></button>
+        <button type="button" role="radio" data-tema="navidad"><span class="sw sw-navidad"></span>Navideño<small>Pino, luces y nieve</small></button>
+      </div>
+      <small class="tema-nota" id="ajTemaNota"></small>
+    </div>
     <div class="aj-grp"><b>Qué quieres ver</b><div id="ajMods"></div></div>
     <div class="aj-grp"><b>Cómo pagas</b><div class="chips met" id="ajMets"></div></div>
     <details class="aj-det"><summary>Categorías que no usas</summary><div class="aj-cats" id="ajCats"></div></details>
@@ -1134,7 +1184,6 @@ body.navidad .total .cents{-webkit-text-fill-color:var(--ink-2)}
         <p class="auth-msg" id="ajPMsg" role="status"></p>
       </div>
     </details>
-    <label class="aj-mod" id="ajNavWrap"><input type="checkbox" id="ajNavidad"><span>Tema navideño 🎄</span><small>Nieve, luces y colores de temporada. Solo del 1 de diciembre al 6 de enero; se aplica al momento.</small></label>
     <p class="sub" id="ajNota" style="margin:0;color:var(--ink-2);font-size:.84rem">Ocultar algo no borra tus datos; vuelve a activarlo cuando quieras.</p>
     <p class="err" id="ajErr"></p>
     <div class="actions">
@@ -3517,7 +3566,7 @@ const dlgAj = $('#dlgAj'); let ajMets = [];
 function abrirAjustes(){
   const m = MP();
   $('#ajNombre').value = (state.perfil && state.perfil.nombre) || '';
-  $('#ajNavWrap').hidden = !enTemporada(); $('#ajNavidad').checked = navidadActiva();
+  pintarTemas();
   const mods = $('#ajMods'); mods.innerHTML = '';
   MOD_INFO.forEach(([k, n, d]) => {
     const l = document.createElement('label'); l.className = 'aj-mod';
@@ -3749,55 +3798,118 @@ if ('IntersectionObserver' in window){
 // ---------- tema navideño ----------
 const NAV_KEY = 'mis-gastos-navidad';
 const enTemporada = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-function navidadActiva(){ let v = null; try { v = localStorage.getItem(NAV_KEY); } catch(e){} return enTemporada() && v !== 'off'; }
+const TEMA_KEY = 'mis-gastos-tema';
+function temaGuardado(){
+  let t = null; try { t = localStorage.getItem(TEMA_KEY); } catch(e){}
+  return ['auto', 'claro', 'oscuro', 'navidad'].includes(t) ? t : 'auto';
+}
+function navidadActiva(){
+  const t = temaGuardado(); if (t === 'navidad') return true; if (t !== 'auto') return false;
+  let n = null; try { n = localStorage.getItem(NAV_KEY); } catch(e){}
+  return enTemporada() && n !== 'off';
+}
 function mensajeNavidad(d = new Date()){
   const y = d.getFullYear(), m = d.getMonth(), dia = d.getDate();
   if (m === 0) return `🎆 ¡Feliz Año Nuevo ${y}!`;
+  if (m !== 11) return '🎄 Felices fiestas';
   if (dia < 24) return `🎅 Faltan ${25 - dia} días para Navidad`;
   if (dia === 24) return '🌟 ¡Feliz Nochebuena!';
   if (dia === 25) return '🎄 ¡Feliz Navidad!';
   if (dia === 31) return `🥂 ¡Feliz fin de año! Mañana empieza ${y + 1}`;
   return `✨ Felices fiestas · faltan ${32 - dia} días para ${y + 1}`;
 }
-function iniciarNieve(){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop(){} };
-  const cv = document.createElement('canvas'); cv.className = 'nieve'; cv.setAttribute('aria-hidden', 'true');
-  document.body.prepend(cv);
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Nieve en dos capas: atrás (detrás del bosque y la información) y al frente (pocos copos grandes, más rápidos)
+function capaNieve(clase, cfg){
+  const cv = document.createElement('canvas'); cv.className = 'nieve ' + clase; cv.setAttribute('aria-hidden', 'true');
   const ctx = cv.getContext('2d'); let w = 0, h = 0, copos = [], raf = 0, last = 0, col = '#fff', tCol = 0;
-  const nuevo = arriba => ({ x: Math.random() * w, y: arriba ? -8 : Math.random() * h, r: .8 + Math.random() * 2.4, v: 16 + Math.random() * 34, a: Math.random() * 6.28, o: .35 + Math.random() * .5 });
+  const nuevo = arriba => ({ x: Math.random() * w, y: arriba ? -12 : Math.random() * h, r: cfg.r[0] + Math.random() * (cfg.r[1] - cfg.r[0]),
+    v: cfg.v[0] + Math.random() * (cfg.v[1] - cfg.v[0]), a: Math.random() * 6.28, o: cfg.o[0] + Math.random() * (cfg.o[1] - cfg.o[0]) });
   const medir = () => {
     const dpr = Math.min(2, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
     cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(70, Math.max(24, w * h / 20000)));
-    while (copos.length < n) copos.push(nuevo(false)); copos.length = n;
+    const n = Math.round(cfg.n(w, h)); while (copos.length < n) copos.push(nuevo(false)); copos.length = n;
   };
   const paso = t => {
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
     if (t - tCol > 1500){ col = getComputedStyle(document.body).getPropertyValue('--nieve').trim() || '#fff'; tCol = t; }
     ctx.clearRect(0, 0, w, h); ctx.fillStyle = col;
+    if (cfg.glow){ ctx.shadowColor = col; ctx.shadowBlur = cfg.glow; }
     for (const c of copos){
-      c.y += c.v * dt; c.a += dt * .9; c.x += Math.sin(c.a) * 14 * dt;
-      if (c.y > h + 6) Object.assign(c, nuevo(true));
+      c.y += c.v * dt; c.a += dt * .9; c.x += Math.sin(c.a) * cfg.vaiven * dt;
+      if (c.y > h + 12) Object.assign(c, nuevo(true));
       ctx.globalAlpha = c.o; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1; raf = requestAnimationFrame(paso);
   };
   const vis = () => { cancelAnimationFrame(raf); last = 0; if (!document.hidden) raf = requestAnimationFrame(paso); };
-  medir(); addEventListener('resize', medir); document.addEventListener('visibilitychange', vis); vis();
-  return { stop(){ cancelAnimationFrame(raf); removeEventListener('resize', medir); document.removeEventListener('visibilitychange', vis); cv.remove(); } };
+  return { cv, iniciar(){ medir(); addEventListener('resize', medir); document.addEventListener('visibilitychange', vis); vis(); },
+    stop(){ cancelAnimationFrame(raf); removeEventListener('resize', medir); document.removeEventListener('visibilitychange', vis); cv.remove(); } };
 }
-let nieve = null;
+function iniciarEscena(){
+  const bg = Object.assign(document.createElement('div'), { className: 'navi-bg' });
+  const bosque = Object.assign(document.createElement('div'), { className: 'bosque' });
+  bg.setAttribute('aria-hidden', 'true'); bosque.setAttribute('aria-hidden', 'true');
+  const capas = sinMovimiento() ? [] : [
+    capaNieve('atras', { n: (w, h) => Math.min(70, Math.max(24, w * h / 20000)), r: [.8, 2.4], v: [14, 34], o: [.3, .75], vaiven: 14 }),
+    capaNieve('frente', { n: (w, h) => Math.min(12, Math.max(5, w * h / 120000)), r: [2.8, 4.6], v: [55, 95], o: [.35, .7], vaiven: 26, glow: 6 }),
+  ];
+  // orden: luz → nieve de atrás → bosque → (contenido) → nieve del frente
+  document.body.prepend(bg, ...(capas[0] ? [capas[0].cv] : []), bosque);
+  if (capas[1]) document.body.append(capas[1].cv);
+  capas.forEach(c => c.iniciar());
+  return { stop(){ capas.forEach(c => c.stop()); bg.remove(); bosque.remove(); } };
+}
+// Confeti el 25 de diciembre y el 1 de enero, la primera vez que abres la app ese día
+function confeti(){
+  if (sinMovimiento()) return;
+  const cv = document.createElement('canvas'); cv.className = 'confeti'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+  cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#E63946', '#FFC93C', '#2EC4B6', '#5AA9FF', '#F3E6C0', '#4CC47E'];
+  const ps = Array.from({ length: Math.min(160, Math.round(w / 4)) }, () => ({
+    x: w / 2 + (Math.random() - .5) * w * .3, y: h * .35, vx: (Math.random() - .5) * 900, vy: -350 - Math.random() * 650,
+    r: 4 + Math.random() * 5, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 12, c: cols[Math.floor(Math.random() * cols.length)] }));
+  let t0 = 0, last = 0;
+  const paso = t => {
+    if (!t0) t0 = last = t; const dt = Math.min(.04, (t - last) / 1000); last = t; const el = (t - t0) / 1000;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of ps){
+      p.vy += 900 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, el - 2.6) / 1.2); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore();
+    }
+    if (el < 3.8) requestAnimationFrame(paso); else cv.remove();
+  };
+  requestAnimationFrame(paso);
+}
+function confetiDelDia(){
+  const d = new Date(), esFiesta = (d.getMonth() === 11 && d.getDate() === 25) || (d.getMonth() === 0 && d.getDate() === 1);
+  if (!esFiesta || document.hidden) return;
+  const k = `mis-gastos-confeti-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch(e){ return; }
+  setTimeout(confeti, 600);
+}
+let escena = null;
 function aplicarNavidad(){
-  const on = navidadActiva();
+  const t = temaGuardado(), on = navidadActiva(), root = document.documentElement;
+  const dt = t === 'claro' ? 'light' : (t === 'oscuro' || t === 'navidad') ? 'dark' : null;
+  if (dt){ if (root.dataset.theme !== dt) root.dataset.theme = dt; } else if (root.hasAttribute('data-theme')) root.removeAttribute('data-theme');
   document.body.classList.toggle('navidad', on);
   const msg = $('#naviMsg'); msg.hidden = !on; if (on) msg.textContent = mensajeNavidad();
-  if (on && !nieve) nieve = iniciarNieve();
-  else if (!on && nieve){ nieve.stop(); nieve = null; }
+  if (on && !escena) escena = iniciarEscena();
+  else if (!on && escena){ escena.stop(); escena = null; }
+  if (on) confetiDelDia();
 }
-$('#ajNavidad').addEventListener('change', e => {
-  try { localStorage.setItem(NAV_KEY, e.target.checked ? 'on' : 'off'); } catch(err){}
-  aplicarNavidad();
-});
+function pintarTemas(){
+  const t = temaGuardado();
+  document.querySelectorAll('#ajTemas [data-tema]').forEach(b => b.setAttribute('aria-checked', b.dataset.tema === t));
+  $('#ajTemaNota').textContent = t === 'auto' ? (enTemporada() ? 'En automático se pone navideño del 1 de diciembre al 6 de enero.' : 'Cambia entre claro y oscuro según tu dispositivo.') : 'Se guarda en este dispositivo.';
+}
+document.querySelectorAll('#ajTemas [data-tema]').forEach(b => b.addEventListener('click', () => {
+  try { localStorage.setItem(TEMA_KEY, b.dataset.tema); if (b.dataset.tema === 'auto') localStorage.removeItem(NAV_KEY); } catch(err){}
+  aplicarNavidad(); pintarTemas();
+}));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicarNavidad(); });
 aplicarNavidad();
 
