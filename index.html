@@ -2251,7 +2251,7 @@ function abrir(g, preset){
   $('#fSave').textContent = g ? 'Guardar cambios' : 'Guardar gasto';
   $('#fDel').hidden = !g; $('#fDup').hidden = !g || !!g.shared;
   $('#fPrest').hidden = !g || !!g.shared || prestDe().some(p => p.gastoId === g.id);
-  $('#fRapidoWrap').hidden = !!g; $('#fRapido').value = ''; $('#fRapidoPrev').innerHTML = '';
+  $('#fRapidoWrap').hidden = !!g; $('#fRapido').value = ''; $('#fRapidoPrev').innerHTML = ''; dupAvisado = null;
   $('#fMonto').value = g ? String(g.monto) : '';
   $('#fNota').value = g ? (g.nota||'') : '';
   const hoy = new Date();
@@ -2367,7 +2367,18 @@ $('#form').addEventListener('submit', async ev => {
     state.gastos = state.gastos.map(g => g.id === editando.id ? {...g, monto:m, cat:catSel, fecha, nota, metodo:metSel, compartido, tarjetaId, msiMeses, diferido} : g);
     toast('Cambios guardados');
   } else {
-    state.gastos = [...state.gastos, {id:uid(), monto:m, cat:catSel, fecha, nota, metodo:metSel, compartido, tarjetaId, msiMeses, diferido, creado:Date.now()}];
+    const nuevo = {id:uid(), monto:m, cat:catSel, fecha, nota, metodo:metSel, compartido, tarjetaId, msiMeses, diferido, creado:Date.now()};
+    const dup = posibleDuplicado(nuevo), firma = `${m}|${fecha}|${tarjetaId || metSel}`;
+    if (dup && dupAvisado !== firma){
+      dupAvisado = firma;
+      $('#fErr').textContent = `⚠️ Parece repetido: ya tienes "${dup.nota || (CAT[dup.cat] || CAT.otros).name}" por ${money.format(dup.monto)} el ${fmtD(parse(dup.fecha), {day:'numeric', month:'short'})}${dup.fijoId ? ' (lo marcaste como pagado en Fijos)' : ''} con la misma forma de pago. Si es otro cargo, toca Guardar otra vez.`;
+      return;
+    }
+    const fx = !compartido ? fijoQueCoincide(nuevo) : null;
+    if (fx){ nuevo.fijoId = fx.id; nuevo.fijoLink = true; }
+    state.gastos = [...state.gastos, nuevo];
+    if (fx){ dlg.close(); const f0 = parse(fecha); const [s0,e0] = rango(vista, ancla); if (f0 < s0 || f0 >= e0) ancla = f0; render(); persist();
+      toast(`${CAT[catSel].name}: ${money.format(m)} agregado · también quedó como el pago de tu fijo "${fx.nombre}"`); return; }
     toast(`${CAT[catSel].name}: ${money.format(m)} agregado`);
   }
   dlg.close();
@@ -2474,6 +2485,29 @@ $('#formB').addEventListener('submit', ev => {
 const mesKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 const diasMes = d => new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
 function fechaCobro(f, mes){ return new Date(mes.getFullYear(), mes.getMonth(), Math.min(f.dia, diasMes(mes))); }
+// ---------- evitar cobros repetidos ----------
+let dupAvisado = null;
+const palabrasDe = t => new Set(sinAcentos(t || '').split(/[^a-z0-9]+/).filter(w => w.length >= 4));
+const seParecen = (a, b) => { const A = palabrasDe(a), B = palabrasDe(b); return [...A].some(w => [...B].some(v => v === w || v.includes(w) || w.includes(v))); };
+const montoCerca = (a, b, pct) => Math.abs(a - b) <= Math.max(0.01, Math.max(a, b) * pct);
+const mismaForma = (a, b) => (a.tarjetaId || a.metodo || '') === (b.tarjetaId || b.metodo || '');
+function posibleDuplicado(n){
+  return state.gastos.find(g => !g.virtual && !g.shared && montoCerca(g.monto, n.monto, 0.005) && mismaForma(g, n)
+    && Math.abs(difDias(parse(g.fecha), parse(n.fecha))) <= 3);
+}
+function fijoQueCoincide(n){
+  const mes = startOf('mes', parse(n.fecha));
+  return state.fijos.find(f => !pagoDe(f, mes) && montoCerca(f.monto, n.monto, 0.02)
+    && (!f.tarjetaId || !n.tarjetaId || f.tarjetaId === n.tarjetaId)
+    && (seParecen(f.nombre, n.nota) || (montoCerca(f.monto, n.monto, 0.005) && (f.tarjetaId ? f.tarjetaId === n.tarjetaId : (f.metodo || 'credito') === n.metodo))));
+}
+function gastoDelFijo(f, mes){
+  const k = mesKey(mes);
+  return state.gastos.find(g => !g.virtual && !g.shared && !g.fijoId && g.fecha.startsWith(k) && montoCerca(f.monto, g.monto, 0.02)
+    && (!f.tarjetaId || !g.tarjetaId || f.tarjetaId === g.tarjetaId)
+    && (seParecen(f.nombre, g.nota) || (montoCerca(f.monto, g.monto, 0.005) && (f.tarjetaId ? f.tarjetaId === g.tarjetaId : true))));
+}
+
 function pagoDe(f, mes){ const k = mesKey(mes); return state.gastos.find(g => g.fijoId === f.id && g.fecha.startsWith(k)); }
 function esApartado(f, mes){ return (state.apartados[mesKey(mes)]||[]).includes(f.id); }
 
@@ -2576,9 +2610,20 @@ function toggleApartado(f, mes){
 function togglePagado(f, mes){
   const pago = pagoDe(f, mes);
   if (pago){
-    state.gastos = state.gastos.filter(g => g.id !== pago.id);
+    if (pago.fijoLink){   // era un gasto que tú registraste: se conserva, solo deja de contar como pago del fijo
+      state.gastos = state.gastos.map(g => { if (g.id !== pago.id) return g; const { fijoId, fijoLink, ...resto } = g; return resto; });
+    } else state.gastos = state.gastos.filter(g => g.id !== pago.id);
     render(); persist();
     toast(`${f.nombre} marcado como pendiente`);
+    return;
+  }
+  const ya = gastoDelFijo(f, mes);
+  if (ya){
+    state.gastos = state.gastos.map(g => g.id === ya.id ? { ...g, fijoId: f.id, fijoLink: true } : g);
+    const k0 = mesKey(mes);
+    if (!(state.apartados[k0]||[]).includes(f.id)) state.apartados = {...state.apartados, [k0]: [...(state.apartados[k0]||[]), f.id]};
+    render(); persist();
+    toast(`${f.nombre} pagado · usé el gasto "${ya.nota || (CAT[ya.cat] || CAT.otros).name}" del ${fmtD(parse(ya.fecha), {day:'numeric', month:'short'})} que ya habías registrado (no lo dupliqué)`);
     return;
   }
   const hoy = new Date();
@@ -4823,6 +4868,20 @@ function pintarTotal(v){
 
 // ---------- nav ----------
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { vista = b.dataset.v; render(); }));
+// Al volver a la app (o al cambiar de día) regresa a "Mes" y a hoy, para que siempre veas el panorama real
+let ocultaDesde = 0, diaVisto = iso(new Date());
+function restablecerVista(){
+  const hoyIso = iso(new Date());
+  const cambioDia = hoyIso !== diaVisto;
+  diaVisto = hoyIso;
+  if (vista === 'mes' && !cambioDia && mesKey(ancla) === mesKey(new Date())) return;
+  vista = 'mes'; ancla = new Date(); render();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ ocultaDesde = Date.now(); return; }
+  if (Date.now() - ocultaDesde > 3*60*1000 || iso(new Date()) !== diaVisto) restablecerVista();
+});
+setInterval(() => { if (!document.hidden && iso(new Date()) !== diaVisto) restablecerVista(); }, 60*1000);
 $('#prev').addEventListener('click', () => { ancla = addP(vista, startOf(vista, ancla), -1); render(); });
 $('#next').addEventListener('click', () => { ancla = addP(vista, startOf(vista, ancla), 1); render(); });
 $('#hoy').addEventListener('click', () => { ancla = new Date(); render(); });
