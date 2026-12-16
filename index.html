@@ -707,8 +707,29 @@ body.navidad:not(.locked) .tabbar{border-top-color:color-mix(in srgb,var(--oro) 
 .cal-nav b{flex:1;font-size:1.15rem;font-weight:800}
 .cal-nav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;min-width:38px;height:38px;padding:0 12px;font-weight:700}
 .cal-tot{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.cal-tot span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;color:var(--ink-2)}
-.cal-tot span b{color:var(--ink)}
+.cal-tot > span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;color:var(--ink-2)}
+.cal-tot > span b{color:var(--ink)}
+.cal-tot button{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:.82rem;color:var(--ink-2);text-align:left;line-height:1.3}
+.cal-tot button b{color:var(--ink)} .cal-tot button small{display:block;font-size:.74rem;opacity:.8}
+.cal-tot button:hover{border-color:var(--accent)}
+.cal-nav .cn-p{font-size:13px;white-space:nowrap}
+.cal-nav .cn-hoy:disabled{opacity:.5;cursor:default}
+.cal-nav .cn-hoy.lejos{background:var(--oro,#e0b84a);color:#1b1405;border-color:transparent}
+.cal-nav{flex-wrap:wrap}
+.cal-nav .cn-add{margin-left:4px}
+@media (max-width:640px){
+  .cal-nav{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+  .cal-nav b{grid-column:1 / -1;grid-row:1;text-align:center}
+  .cal-nav .cn-hoy{justify-self:center}
+  .cal-nav .cn-add{grid-column:1 / -1;margin:0;width:100%}
+}
+.cal-nav .cn-add,.cal-det .pp-add{border:1px dashed color-mix(in srgb,var(--accent) 60%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700}
+.cal-det .pp-add{width:100%;border-radius:14px;margin-top:4px}
+.ev.click{cursor:pointer} .ev.click:hover{border-color:var(--accent)}
+.ev-acc{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 6px 48px}
+.ev-acc button{font-size:.8rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-weight:600}
+.ev-acc button.pri{background:var(--down);color:#fff;border-color:transparent}
+#ppRep{display:flex;gap:8px;margin-top:6px} #ppRep button{flex:1;--cc:var(--accent)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-dow{font-size:.72rem;font-weight:700;color:var(--ink-2);text-align:center;padding:4px 0;text-transform:uppercase}
 .cal-d{position:relative;aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:5px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
@@ -1117,6 +1138,32 @@ body.privado .total, body.privado .num{letter-spacing:.04em}
       <button type="button" class="btn danger" id="mtDel" hidden>Eliminar</button>
       <button type="button" class="btn plain" id="mtCancel">Cancelar</button>
       <button type="submit" class="btn primary" id="mtSave">Crear meta</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPP">
+  <form class="dlg" method="dialog" id="formPP" novalidate>
+    <h3 id="ppTitle">Nuevo pago programado</h3>
+    <p class="sub" style="margin:-8px 0 0;color:var(--ink-2);font-size:.88rem">Un recordatorio en el calendario: la colegiatura, el predial, la tenencia, el dentista… Cuando lo pagues, se registra como gasto.</p>
+    <label class="f">¿Qué vas a pagar? <input class="inp" id="ppNombre" maxlength="50" placeholder="Ej. Predial, tenencia, colegiatura"></label>
+    <div class="row">
+      <label class="f">Monto (MXN) <input class="inp num" id="ppMonto" inputmode="decimal" autocomplete="off" placeholder="$0.00"></label>
+      <label class="f">Fecha <input class="inp" type="date" id="ppFecha"></label>
+    </div>
+    <div class="f"><span>¿Se repite?</span>
+      <div class="chips met" id="ppRep" role="radiogroup" aria-label="Repetición">
+        <button type="button" class="chip" role="radio" data-r="no">Solo una vez</button>
+        <button type="button" class="chip" role="radio" data-r="mensual">Cada mes</button>
+        <button type="button" class="chip" role="radio" data-r="anual">Cada año</button>
+      </div>
+    </div>
+    <label class="f">Categoría <select class="inp" id="ppCat"></select></label>
+    <p class="err" id="ppErr"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="ppDel" hidden>Eliminar</button>
+      <button type="button" class="btn plain" id="ppCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="ppSave">Guardar</button>
     </div>
   </form>
 </dialog>
@@ -2396,7 +2443,10 @@ $('#form').addEventListener('submit', async ev => {
       $('#fErr').textContent = `⚠️ Parece repetido: ya tienes "${dup.nota || (CAT[dup.cat] || CAT.otros).name}" por ${money.format(dup.monto)} el ${fmtD(parse(dup.fecha), {day:'numeric', month:'short'})}${dup.fijoId ? ' (lo marcaste como pagado en Fijos)' : ''} con la misma forma de pago. Si es otro cargo, toca Guardar otra vez.`;
       return;
     }
-    const fx = !compartido ? fijoQueCoincide(nuevo) : null;
+    if (progPend){ nuevo.progId = progPend.id; if (progPend.mes) nuevo.progMes = progPend.mes; }
+    const fx = !compartido && !progPend ? fijoQueCoincide(nuevo) : null;
+    const eraProg = progPend; progPend = null;
+    if (eraProg){ state.gastos = [...state.gastos, nuevo]; dlg.close(); render(); persist(); toast(`✓ ${nota || 'Pago'} pagado: ${money.format(m)} registrado como gasto`); return; }
     if (fx){ nuevo.fijoId = fx.id; nuevo.fijoLink = true; }
     state.gastos = [...state.gastos, nuevo];
     if (fx){ dlg.close(); const f0 = parse(fecha); const [s0,e0] = rango(vista, ancla); if (f0 < s0 || f0 >= e0) ancla = f0; render(); persist();
@@ -4285,7 +4335,63 @@ function renderPlan(){
 }
 
 // ---------- 1. Calendario de pagos ----------
-const EV_COL = { pagado: 'var(--down)', pago: 'var(--c-tarjeta)', corte: 'var(--c-subs)', fijo: 'var(--c-agua)', prest: 'var(--c-luz)', meta: 'var(--c-mandado)', apartar: 'var(--c-mandado)' };
+const EV_COL = { prog: '#f97316', pagado: 'var(--down)', pago: 'var(--c-tarjeta)', corte: 'var(--c-subs)', fijo: 'var(--c-agua)', prest: 'var(--c-luz)', meta: 'var(--c-mandado)', apartar: 'var(--c-mandado)' };
+const progDe = () => state.pagosProg || [];
+function ocurrencia(pp, y, m){
+  const f = parse(pp.fecha);
+  if (pp.rep === 'mensual'){ const ini = new Date(f.getFullYear(), f.getMonth(), 1); if (new Date(y, m, 1) < ini) return null; return new Date(y, m, Math.min(f.getDate(), dimDe(y, m))); }
+  if (pp.rep === 'anual'){ if (m !== f.getMonth() || y < f.getFullYear()) return null; return new Date(y, m, Math.min(f.getDate(), dimDe(y, m))); }
+  return f.getFullYear() === y && f.getMonth() === m ? f : null;
+}
+function pagoProg(pp, y, m){
+  const k = pp.rep === 'no' || !pp.rep ? null : pp.rep === 'anual' ? String(y) : `${y}-${String(m + 1).padStart(2, '0')}`;
+  return state.gastos.find(g => g.progId === pp.id && (!k || g.progMes === k || (!g.progMes && g.fecha.startsWith(k))));
+}
+const progMesKey = (pp, y, m) => pp.rep === 'anual' ? String(y) : pp.rep === 'mensual' ? `${y}-${String(m + 1).padStart(2, '0')}` : null;
+let progPend = null;   // pago programado que se está registrando como gasto
+dlg.addEventListener('close', () => { progPend = null; });
+function pagarProg(pp, y, m){
+  progPend = { id: pp.id, mes: progMesKey(pp, y, m) };
+  abrir(null, { cat: pp.cat || 'otros' });
+  $('#fMonto').value = String(pp.monto); $('#fNota').value = pp.nombre; $('#fFecha').value = iso(new Date());
+  rpBase = { monto: $('#fMonto').value, cat: catSel, met: metSel, tj: tjSel, fecha: $('#fFecha').value };
+  $('#fRapidoWrap').hidden = true; $('#dlgTitle').textContent = `Pagar: ${pp.nombre}`;
+  setTimeout(() => $('#fMonto').focus(), 60);
+}
+function deshacerProg(g){
+  state.gastos = state.gastos.map(x => { if (x.id !== g.id) return x; const { progId, progMes, ...r } = x; return r; });
+  render(); persist(); toast('Lo marqué como pendiente (el gasto sigue en tus movimientos)');
+}
+// diálogo
+const dlgPP = $('#dlgPP'); let ppEdit = null, ppRep = 'no';
+function pintarPPRep(){ document.querySelectorAll('#ppRep [data-r]').forEach(b => b.setAttribute('aria-checked', b.dataset.r === ppRep)); }
+document.querySelectorAll('#ppRep [data-r]').forEach(b => b.addEventListener('click', () => { ppRep = b.dataset.r; pintarPPRep(); }));
+function abrirPP(pp, fecha){
+  ppEdit = pp || null; ppRep = pp ? (pp.rep || 'no') : 'no';
+  $('#ppTitle').textContent = pp ? 'Editar pago programado' : 'Nuevo pago programado'; $('#ppSave').textContent = pp ? 'Guardar cambios' : 'Agregar al calendario';
+  $('#ppNombre').value = pp ? pp.nombre : ''; $('#ppMonto').value = pp ? pp.monto : ''; $('#ppFecha').value = pp ? pp.fecha : (fecha || iso(hoy0()));
+  const sel = $('#ppCat'); sel.innerHTML = ''; CATS.filter(c => catVisible(c) || (pp && pp.cat === c.id)).forEach(c => sel.append(new Option(`${c.ico} ${c.name}`, c.id)));
+  sel.value = pp && pp.cat ? pp.cat : (CAT.otros ? 'otros' : sel.options[0].value);
+  $('#ppDel').hidden = !pp; $('#ppErr').textContent = ''; pintarPPRep(); dlgPP.showModal(); setTimeout(() => $(pp ? '#ppMonto' : '#ppNombre').focus(), 50);
+}
+$('#ppCancel').addEventListener('click', () => dlgPP.close());
+$('#formPP').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const nombre = $('#ppNombre').value.trim(), monto = numIn($('#ppMonto').value), fecha = $('#ppFecha').value;
+  if (!nombre) return void ($('#ppErr').textContent = 'Escribe qué vas a pagar, por ejemplo "Predial"');
+  if (!(monto > 0)) return void ($('#ppErr').textContent = 'Escribe el monto, por ejemplo 1500');
+  if (!fecha) return void ($('#ppErr').textContent = 'Elige la fecha en que toca pagarlo');
+  const datos = { nombre, monto: r2(monto), fecha, rep: ppRep, cat: $('#ppCat').value };
+  if (ppEdit) state.pagosProg = progDe().map(x => x.id === ppEdit.id ? { ...x, ...datos } : x);
+  else state.pagosProg = [...progDe(), { id: uid(), ...datos, creado: Date.now() }];
+  const f = parse(fecha); plMes = new Date(f.getFullYear(), f.getMonth(), 1); plDia = fecha;
+  dlgPP.close(); render(); persist(); toast(ppEdit ? `${nombre} actualizado` : `${nombre} agregado al calendario el ${fmtD(f, { day: 'numeric', month: 'long' })}`);
+});
+$('#ppDel').addEventListener('click', () => {
+  const q = ppEdit; state.pagosProg = progDe().filter(x => x.id !== q.id); dlgPP.close(); render(); persist();
+  toast(`${q.nombre} quitado del calendario`, () => { state.pagosProg = [...progDe(), q]; render(); persist(); });
+});
+
 function eventosMes(y, m){
   const ev = {}, add = (d, e) => (ev[d] ||= []).push(e), dim = dimDe(y, m), hoy = hoy0();
   const cq = {};
@@ -4307,7 +4413,13 @@ function eventosMes(y, m){
       if (lim.getFullYear() === y && lim.getMonth() === m){ const p = pagoDe(c); if (p) add(lim.getDate(), p.ok ? { tipo: 'pagado', ico: '✅', t: `Pagaste ${nom}`, ...p } : { tipo: 'pago', ico: '💳', t: `Pagar ${nom}`, ...p }); }
     }
   });
-  state.fijos.forEach(f => add(Math.min(f.dia, dim), { tipo: 'fijo', ico: (CAT[f.cat] || CAT.otros).ico, t: f.nombre, monto: f.monto, nota: 'gasto fijo' }));
+  const mesRef = new Date(y, m, 1);
+  state.fijos.forEach(f => { const pg = pagoDe(f, mesRef);
+    add(Math.min(f.dia, dim), { tipo: 'fijo', ico: (CAT[f.cat] || CAT.otros).ico, t: f.nombre, monto: f.monto, fijo: f, ok: !!pg,
+      nota: pg ? `fijo de cada mes · pagado el ${fmtD(parse(pg.fecha), { day: 'numeric', month: 'short' })}` : 'fijo de cada mes · se cobra este día', tarde: !pg && new Date(y, m, Math.min(f.dia, dim)) < hoy }); });
+  progDe().forEach(pp => { const d = ocurrencia(pp, y, m); if (!d) return; const pg = pagoProg(pp, y, m);
+    add(d.getDate(), { tipo: 'prog', ico: (CAT[pp.cat] || CAT.otros).ico, t: pp.nombre, monto: pp.monto, pp, ok: !!pg, y, m,
+      nota: (pg ? `pagado el ${fmtD(parse(pg.fecha), { day: 'numeric', month: 'short' })}` : 'pago programado') + (pp.rep === 'mensual' ? ' · cada mes' : pp.rep === 'anual' ? ' · cada año' : ''), tarde: !pg && d < hoy }); });
   prestDe().forEach(p => {
     if (!p.compromiso || saldoPr(p) <= 0.005) return; const d = parse(p.compromiso);
     if (d.getFullYear() === y && d.getMonth() === m) add(d.getDate(), { tipo: 'prest', ico: '🤝', t: p.tipo === 'debo' ? `Pagarle a ${p.persona}` : `${p.persona} te paga`, monto: saldoPr(p), nota: p.concepto || 'préstamo', tarde: d < hoy });
@@ -4331,7 +4443,18 @@ function evBtn(e, i, fecha){
   b.querySelector('.ei').textContent = e.ico; b.querySelector('b').textContent = e.t;
   b.querySelector('small').textContent = [fecha, e.nota].filter(Boolean).join(' · ');
   b.querySelector('.em').textContent = e.ok ? '✓ Pagado' : e.monto == null ? '' : (e.aprox ? '≈ ' : '') + money.format(e.monto);
+  if (e.tipo === 'fijo'){ b.classList.add('click'); b.title = 'Ver y marcar en Fijos'; b.addEventListener('click', () => irA('fijos')); }
+  if (e.tipo === 'prog'){ b.classList.add('click'); b.title = 'Editar este pago'; b.addEventListener('click', () => abrirPP(e.pp)); }
   return b;
+}
+function evAcc(e){
+  if (e.tipo !== 'prog') return null;
+  const w = document.createElement('div'); w.className = 'ev-acc';
+  const g = pagoProg(e.pp, e.y, e.m);
+  if (g){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ Marcar pendiente'; b.addEventListener('click', () => deshacerProg(g)); w.append(b); }
+  else { const b = document.createElement('button'); b.type = 'button'; b.className = 'pri'; b.textContent = '✓ Ya lo pagué'; b.addEventListener('click', () => pagarProg(e.pp, e.y, e.m)); w.append(b); }
+  const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = 'Editar'; ed.addEventListener('click', () => abrirPP(e.pp)); w.append(ed);
+  return w;
 }
 function renderCal(){
   const box = $('#plCal'), hoy = hoy0();
@@ -4339,19 +4462,34 @@ function renderCal(){
   const y = plMes.getFullYear(), m = plMes.getMonth(), dim = dimDe(y, m), ev = eventosMes(y, m);
   const gastoDia = {}; enRango(new Date(y, m, 1), new Date(y, m + 1, 1)).forEach(g => { if (!g.virtual) gastoDia[g.fecha] = (gastoDia[g.fecha] || 0) + cuenta(g); });
   const maxG = Math.max(1, ...Object.values(gastoDia));
-  let totTj = 0, totFx = 0;
-  Object.values(ev).flat().forEach(e => { if (e.tipo === 'pago' && !e.ok) totTj += e.monto || 0; if (e.tipo === 'fijo') totFx += e.monto || 0; });
-  box.innerHTML = `<div class="cal-nav"><button type="button" data-n="-1" aria-label="Mes anterior">‹</button><b></b><button type="button" data-n="0">Hoy</button><button type="button" data-n="1" aria-label="Mes siguiente">›</button></div>
+  let totTj = 0, totFx = 0, fxPag = 0, nFx = 0, nFxP = 0, totPP = 0, nPP = 0;
+  Object.values(ev).flat().forEach(e => {
+    if (e.tipo === 'pago' && !e.ok) totTj += e.monto || 0;
+    if (e.tipo === 'fijo'){ totFx += e.monto || 0; nFx++; if (e.ok){ fxPag += e.monto || 0; nFxP++; } }
+    if (e.tipo === 'prog' && !e.ok){ totPP += e.monto || 0; nPP++; } });
+  const esActual = y === hoy.getFullYear() && m === hoy.getMonth();
+  const mc = d => { const t = fmtD(d, { month: 'short' }).replace('.', ''); return t.charAt(0).toUpperCase() + t.slice(1) + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : ''); };
+  box.innerHTML = `<div class="cal-nav"><button type="button" class="cn-p" data-n="-1" aria-label="Ver mes anterior">‹ ${mc(new Date(y, m - 1, 1))}</button><b></b>
+    <button type="button" class="cn-hoy${esActual ? '' : ' lejos'}" data-n="0" ${esActual && !plDia ? 'disabled' : ''} title="${esActual ? 'Ya estás en este mes' : 'Regresar al mes de hoy'}">${esActual ? (plDia ? 'Próximos pagos' : 'Este mes') : '↩ Volver a este mes'}</button>
+    <button type="button" class="cn-p" data-n="1" aria-label="Ver mes siguiente">${mc(new Date(y, m + 1, 1))} ›</button>
+    <button type="button" id="calAdd" class="cn-add">＋ Agregar pago</button></div>
     <div class="cal-tot"></div><div class="cal-grid"></div>
-    <div class="cal-ley"><span style="--dc:${EV_COL.pago}"><i></i>Pago de tarjeta</span><span style="--dc:${EV_COL.pagado}"><i></i>Ya pagado</span><span style="--dc:${EV_COL.corte}"><i></i>Corte</span><span style="--dc:${EV_COL.fijo}"><i></i>Fijo</span><span style="--dc:${EV_COL.prest}"><i></i>Préstamo</span><span style="--dc:${EV_COL.meta}"><i></i>Metas</span><span><i style="background:color-mix(in srgb,var(--accent) 40%,transparent)"></i>Lo que gastaste ese día</span></div>
+    <div class="cal-ley"><span style="--dc:${EV_COL.prog}"><i></i>Pago programado</span><span style="--dc:${EV_COL.pago}"><i></i>Pago de tarjeta</span><span style="--dc:${EV_COL.pagado}"><i></i>Ya pagado</span><span style="--dc:${EV_COL.corte}"><i></i>Corte</span><span style="--dc:${EV_COL.fijo}"><i></i>Fijo</span><span style="--dc:${EV_COL.prest}"><i></i>Préstamo</span><span style="--dc:${EV_COL.meta}"><i></i>Metas</span><span><i style="background:color-mix(in srgb,var(--accent) 40%,transparent)"></i>Lo que gastaste ese día</span></div>
     <div class="cal-det"></div>`;
   const tMes = fmtD(plMes, { month: 'long', year: 'numeric' }); box.querySelector('.cal-nav b').textContent = tMes.charAt(0).toUpperCase() + tMes.slice(1);
   box.querySelectorAll('.cal-nav button').forEach(b => b.addEventListener('click', () => {
     const n = +b.dataset.n; plMes = n ? new Date(y, m + n, 1) : new Date(hoy.getFullYear(), hoy.getMonth(), 1); plDia = null; renderCal();
   }));
+  $('#calAdd').addEventListener('click', () => abrirPP(null, plDia || (esActual ? iso(hoy) : iso(new Date(y, m, 1)))));
   const tot = box.querySelector('.cal-tot');
-  [[`💳 Tarjetas`, totTj, true], [`📅 Fijos`, totFx, false]].forEach(([t, v, a]) => { if (v > 0.005){ const s = document.createElement('span'); s.innerHTML = `${t} <b class="num"></b>`; s.querySelector('b').textContent = (a ? '≈ ' : '') + money.format(v); tot.append(s); } });
-  if (!tot.childElementCount) tot.innerHTML = '<span>Sin pagos programados este mes</span>';
+  const chip = (titulo, v, sub, fn, tip) => { const b = document.createElement('button'); b.type = 'button'; b.title = tip;
+    b.innerHTML = '<span></span> <b class="num"></b><small></small>'; b.querySelector('span').textContent = titulo; b.querySelector('b').textContent = v; b.querySelector('small').textContent = sub;
+    b.addEventListener('click', fn); tot.append(b); };
+  if (totTj > 0.005) chip('💳 Tarjetas por pagar', '≈ ' + money.format(totTj), 'pagos de tarjeta que vencen este mes', () => irA('tarjetas'), 'Ver tus tarjetas');
+  if (nFx) chip('🔁 Gastos fijos del mes', money.format(totFx), nFxP === nFx ? `ya pagaste ${nFx === 1 ? 'el' : 'los ' + nFx}` : `${nFxP} de ${nFx} pagados · falta ${money.format(totFx - fxPag)}`, () => irA('fijos'),
+    'Fijos = lo que se cobra solo cada mes (suscripciones, gimnasio, internet). Se administran en la pestaña Fijos.');
+  if (nPP) chip('📌 Pagos programados', money.format(totPP), `${nPP} por pagar este mes`, () => { plDia = null; renderCal(); }, 'Recordatorios que agregaste con “Agregar pago”');
+  if (!tot.childElementCount) tot.innerHTML = '<span>Sin pagos este mes. Toca “＋ Agregar pago” para programar uno.</span>';
   const grid = box.querySelector('.cal-grid');
   ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(d => grid.append(Object.assign(document.createElement('div'), { className: 'cal-dow', textContent: d })));
   const off = (new Date(y, m, 1).getDay() + 6) % 7;
@@ -4375,7 +4513,7 @@ function renderCal(){
   if (plDia){
     const f = parse(plDia), es = ev[f.getDate()] || [];
     const h = document.createElement('h3'), tD = fmtD(f, { weekday: 'long', day: 'numeric', month: 'long' }); h.textContent = tD.charAt(0).toUpperCase() + tD.slice(1); det.append(h);
-    es.forEach((e, i) => det.append(evBtn(e, i)));
+    es.forEach((e, i) => { det.append(evBtn(e, i)); const a = evAcc(e); if (a) det.append(a); });
     const gd = enRango(f, new Date(y, m, f.getDate() + 1)).filter(g => !g.virtual);
     if (gd.length){
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost';
@@ -4384,6 +4522,8 @@ function renderCal(){
       det.append(b);
     }
     if (!es.length && !gd.length) det.append(Object.assign(document.createElement('p'), { className: 'pl-empty', textContent: 'Nada programado ese día.' }));
+    const ad = document.createElement('button'); ad.type = 'button'; ad.className = 'pp-add'; ad.textContent = `＋ Agregar un pago el ${fmtD(f, { day: 'numeric', month: 'long' })}`;
+    ad.addEventListener('click', () => abrirPP(null, plDia)); det.append(ad);
   } else {
     const h = document.createElement('h3'); h.textContent = 'Próximos 30 días'; det.append(h);
     const lim = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 30), lista = [];
@@ -4393,12 +4533,13 @@ function renderCal(){
     }
     const vencidos = [];
     Object.values(eventosMes(hoy.getFullYear(), hoy.getMonth())).flat().forEach(e => { if (e.tarde) vencidos.push(e); });
-    vencidos.forEach((e, i) => det.append(evBtn(e, i, 'vencido')));
+    vencidos.forEach((e, i) => { det.append(evBtn(e, i, 'vencido')); const a = evAcc(e); if (a) det.append(a); });
     lista.sort((a, b) => a[0] - b[0]).forEach(([f, e], i) => {
       const dd = difDias(hoy, f);
       det.append(evBtn(e, i + vencidos.length, e.ok ? fmtD(f, { day: 'numeric', month: 'short' }) : dd === 0 ? 'hoy' : dd === 1 ? 'mañana' : `${fmtD(f, { weekday: 'short', day: 'numeric', month: 'short' })} · en ${dd} días`));
+      const a = evAcc(e); if (a) det.append(a);
     });
-    if (!lista.length && !vencidos.length) det.append(Object.assign(document.createElement('p'), { className: 'pl-empty', textContent: 'No tienes pagos en los próximos 30 días. Agrega tus tarjetas o tus gastos fijos para verlos aquí.' }));
+    if (!lista.length && !vencidos.length) det.append(Object.assign(document.createElement('p'), { className: 'pl-empty', textContent: 'No tienes pagos en los próximos 30 días. Toca “＋ Agregar pago” para programar uno.' }));
   }
 }
 
