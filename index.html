@@ -837,6 +837,13 @@ body[data-tab="plan"] .top .seg, body[data-tab="plan"] #btnBudget, body[data-tab
 .tr-movs{display:grid;gap:8px}
 .tr-movs .ev{cursor:pointer}
 .tr-movs .ev:not(.ok) .em{color:var(--ink)}
+/* ---- modo privado ---- */
+.ojo{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px 4px 8px;font-size:.8rem;font-weight:700;color:var(--ink-2);transition:background .2s,color .2s,transform .15s}
+.ojo:active{transform:scale(.94)}
+.ojo span{font-size:.95rem;line-height:1}
+.ojo[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.privado canvas:not(.nieve):not(.confeti){filter:blur(9px);transition:filter .3s}
+body.privado .total, body.privado .num{letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -857,7 +864,7 @@ body[data-tab="plan"] .top .seg, body[data-tab="plan"] #btnBudget, body[data-tab
   <header class="top">
     <div>
       <h1 class="brand">Mis gastos</h1>
-      <div class="who"><span class="sync" id="sync">Conectando…</span><span id="whoEmail"></span><button class="linkbtn" id="btnAjustes">Ajustes</button><button class="linkbtn" id="logout">Salir</button></div>
+      <div class="who"><span class="sync" id="sync">Conectando…</span><span id="whoEmail"></span><button type="button" class="ojo" id="btnOjo" aria-pressed="false" aria-label="Ocultar cifras" title="Ocultar cifras"><span aria-hidden="true">👁️</span><b>Ocultar</b></button><button class="linkbtn" id="btnAjustes">Ajustes</button><button class="linkbtn" id="logout">Salir</button></div>
     </div>
     <div class="seg" role="group" aria-label="Periodo">
       <button data-v="dia" aria-pressed="false">Día</button>
@@ -1504,6 +1511,9 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const money = new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN'});
 const money0 = new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN', maximumFractionDigits:0});
+// Modo privado (👁️): todas las cifras salen como $•••••
+let privado = false; try { privado = localStorage.getItem('mis-gastos-privado') === '1'; } catch(e){}
+[money, money0].forEach(f => { const real = f.format; Object.defineProperty(f, 'format', { configurable: true, value: x => privado ? (f === money ? '$•••••.••' : '$•••••') : real(x) }); });
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
@@ -4784,6 +4794,20 @@ function aplicarRapido(){
 }
 $('#fRapido').addEventListener('input', aplicarRapido);
 
+// ---------- 👁️ ocultar cifras ----------
+function pintarOjo(){
+  document.body.classList.toggle('privado', privado);
+  const b = $('#btnOjo'); b.setAttribute('aria-pressed', privado);
+  b.querySelector('span').textContent = privado ? '🙈' : '👁️'; b.querySelector('b').textContent = privado ? 'Ver cifras' : 'Ocultar';
+  b.title = b.ariaLabel = privado ? 'Mostrar cifras' : 'Ocultar cifras';
+}
+$('#btnOjo').addEventListener('click', () => {
+  privado = !privado; try { localStorage.setItem('mis-gastos-privado', privado ? '1' : '0'); } catch(e){}
+  totalMostrado = null; pintarOjo(); render();
+  toast(privado ? '🙈 Cifras ocultas en este dispositivo · puedes seguir registrando gastos' : '👁️ Cifras visibles');
+});
+pintarOjo();
+
 // ---------- total con animación ----------
 let totalMostrado = null, totalRaf = 0;
 function pintarTotal(v){
@@ -4840,17 +4864,26 @@ function renderPagoTarjetas(){
   const box = $('#tjRes'), t = resumen.tj; box.innerHTML = ''; box.hidden = !t;
   if (!t) return;
   const corto = n => n.replace(/^Santander\s+/, '');
-  box.innerHTML = '<span class="i">💳</span><small>A pagar en tarjetas · próximos cortes</small><strong class="num"></strong><span class="pend num"></span><span class="por num"></span>';
+  box.innerHTML = '<span class="i">💳</span><small></small><strong class="num"></strong><span class="pend num"></span><span class="por num"></span>';
+  // mes de los próximos cortes (y, si quedó algo sin pagar, el mes de ese corte)
+  const lista = ms => { const u = [...new Set(ms)]; return u.length > 1 ? u.slice(0, -1).join(', ') + ' y ' + u[u.length - 1] : u[0] || ''; };
+  const mesDe = d => fmtD(d, { month: 'long' });
+  const proxMeses = lista(t.sims.slice().sort((a, b) => a.s.N - b.s.N).map(({ s }) => mesDe(s.N)));
+  const debe = t.sims.filter(({ s }) => s.pendiente > 0.005);
+  const debeMeses = lista(debe.slice().sort((a, b) => a.s.stmt.corte - b.s.stmt.corte).map(({ s }) => mesDe(s.stmt.corte)));
+  box.querySelector('small').textContent = debe.length
+    ? `A pagar en tarjetas · ${debe.length === 1 ? 'un corte' : 'cortes'} de ${debeMeses} por pagar · próximos cortes de ${proxMeses}`
+    : `A pagar en tarjetas · próximos cortes de ${proxMeses}`;
   box.querySelector('strong').textContent = money.format(t.est);
   const pend = box.querySelector('.pend');
-  if (t.pend > 0.005 && t.prox) pend.textContent = `+ ${money.format(t.pend)} pendiente de cortes cerrados · ${corto(t.prox.t.nombre)} ${cuandoTxt(t.prox.s.diasLimite)}`;
+  if (t.pend > 0.005 && t.prox) pend.textContent = `+ ${money.format(t.pend)} que debes ${debe.length === 1 ? 'del corte' : 'de los cortes'} de ${debeMeses} · ${corto(t.prox.t.nombre)}: ${cuandoTxt(t.prox.s.diasLimite)}`;
   else pend.remove();
   const por = box.querySelector('.por');
   t.sims.forEach(({ t: tj, s }, i) => {
     if (i) por.append(' · ');
     por.append(`${corto(tj.nombre)}${tj.term ? ' ·' + tj.term : ''} `, Object.assign(document.createElement('b'), { textContent: money.format(s.estimado) }), ` (${fCorta(s.N)})`);
   });
-  box.setAttribute('aria-label', `A pagar en tarjetas en los próximos cortes: ${money.format(t.est)}. Ver tarjetas`);
+  box.setAttribute('aria-label', `${box.querySelector('small').textContent}: ${money.format(t.est)}. Ver tarjetas`);
 }
 $('#tjRes').addEventListener('click', () => {
   irA('tarjetas');
