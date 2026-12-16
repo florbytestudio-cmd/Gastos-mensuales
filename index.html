@@ -246,6 +246,7 @@ select.inp{appearance:auto}
 .tj-due{border-radius:14px;padding:12px 14px;background:var(--surface-2);display:grid;gap:6px}
 .tj-due.warn{background:color-mix(in srgb,var(--up) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--up) 35%,transparent)}
 .tj-due.ok{background:color-mix(in srgb,var(--down) 12%,var(--surface))}
+.tj-due.ok .big{color:var(--down)}
 .tj-due .lbl{font-size:.8rem;font-weight:600;color:var(--ink-2)}
 .tj-due .big{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .tj-due .when{font-size:.88rem;font-weight:600}
@@ -725,7 +726,7 @@ body.navidad:not(.locked) .tabbar{border-top-color:color-mix(in srgb,var(--oro) 
 .ev .et b{display:block;font-size:.93rem}
 .ev .et small{display:block;color:var(--ink-2);font-size:.78rem}
 .ev .em{font-weight:800;white-space:nowrap}
-.ev.ok .em{color:var(--down)}
+.ev.ok .em{color:var(--down);font-size:.86rem;background:color-mix(in srgb,var(--down) 13%,transparent);padding:4px 10px;border-radius:999px}
 .ev.tarde{border-color:var(--up)}
 .ev.tarde .em, .ev.tarde small{color:var(--up)}
 .pl-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px}
@@ -2828,7 +2829,7 @@ function renderTarjetas(){
     if (warn) b.classList.add('warn');
     b.innerHTML = '<b></b><small class="num"></small>';
     b.querySelector('b').textContent = t.nombre.replace(/^Santander\s+/, '') + (t.term ? ' ·' + t.term : '');
-    b.querySelector('small').textContent = s.pendiente > 0.005 ? `${money0.format(s.pendiente)} · ${cuandoTxt(s.diasLimite)}` : 'Al corriente ✓';
+    b.querySelector('small').textContent = s.pendiente > 0.005 ? `${money0.format(s.pendiente)} · ${cuandoTxt(s.diasLimite)}` : `✓ Pagado · próximo ≈ ${money0.format(s.estimado)}`;
     b.addEventListener('click', () => { tjVista = t.id; guardarUI(); renderTarjetas(); });
     pick.append(b);
   });
@@ -2852,11 +2853,15 @@ function panelTarjeta(t, s){
   const pagadoTodo = s.pendiente <= 0.005;
   due.className = 'tj-due' + (pagadoTodo ? ' ok' : s.diasLimite <= 3 ? ' warn' : '');
   due.innerHTML = `<span class="lbl"></span><span class="big num"></span><span class="when"></span><div class="mini"><i></i></div><span class="det num"></span>`;
-  due.querySelector('.lbl').textContent = `Corte del ${fCorta(s.stmt.corte)} · pendiente por pagar`;
-  due.querySelector('.big').textContent = pagadoTodo ? 'Pagado ✓' : money.format(s.pendiente);
-  due.querySelector('.when').textContent = pagadoTodo ? (s.stmt.total > 0 ? 'Corte cubierto completo' : 'Sin saldo en este corte') : `Fecha límite ${fCorta(s.limite)} · ${cuandoTxt(s.diasLimite)}`;
+  due.querySelector('.lbl').textContent = pagadoTodo ? `Corte del ${fCorta(s.stmt.corte)}` : `Corte del ${fCorta(s.stmt.corte)} · por pagar`;
+  due.querySelector('.big').textContent = pagadoTodo ? '✓ Pagado' : money.format(s.pendiente);
+  due.querySelector('.when').textContent = pagadoTodo
+    ? (s.stmt.total > 0 ? `Pagaste ${money.format(s.stmt.total)} · ya no debes nada de este corte` : 'No hubo nada que pagar en este corte')
+    : `Fecha límite ${fCorta(s.limite)} · ${cuandoTxt(s.diasLimite)}`;
   due.querySelector('.mini i').style.width = (s.stmt.total > 0 ? Math.min(1, s.stmt.pagado / s.stmt.total) * 100 : 100) + '%';
-  let det = `Pago para no generar intereses ${money.format(s.stmt.total)} · pagado ${money.format(s.stmt.pagado)}`;
+  let det = pagadoTodo
+    ? `Tu próximo pago: ≈ ${money.format(s.estimado)} · corte del ${fCorta(s.N)}, se paga a más tardar el ${fCorta(limiteDe(t, s.N))}`
+    : s.stmt.pagado > 0.005 ? `Pagaste ${money.format(s.stmt.pagado)} de ${money.format(s.stmt.total)} para no generar intereses` : `Pago para no generar intereses: ${money.format(s.stmt.total)}`;
   if (s.stmt.arrastre > 0.005) det += ` · incluye ${money.format(s.stmt.arrastre)} que no se pagó del corte anterior (puede generar intereses)`;
   due.querySelector('.det').textContent = det;
   el.append(due);
@@ -4203,17 +4208,17 @@ function renderPlan(){
 }
 
 // ---------- 1. Calendario de pagos ----------
-const EV_COL = { pago: 'var(--c-tarjeta)', corte: 'var(--c-subs)', fijo: 'var(--c-agua)', prest: 'var(--c-luz)', meta: 'var(--c-mandado)', apartar: 'var(--c-mandado)' };
+const EV_COL = { pagado: 'var(--down)', pago: 'var(--c-tarjeta)', corte: 'var(--c-subs)', fijo: 'var(--c-agua)', prest: 'var(--c-luz)', meta: 'var(--c-mandado)', apartar: 'var(--c-mandado)' };
 function eventosMes(y, m){
   const ev = {}, add = (d, e) => (ev[d] ||= []).push(e), dim = dimDe(y, m), hoy = hoy0();
   const cq = {};
   G().forEach(g => { if (g.virtual && g.tjId){ const k = g.tjId + '|' + g.fecha; cq[k] = r2((cq[k] || 0) + g.monto); } });
   state.tarjetas.forEach(t => {
-    const s = simular(t), sig = corteSiguiente(t, s.c), nom = nombreTj(t);
+    const s = simular(t), sig = corteSiguiente(t, s.c), nom = nombreTj(t).replace(/^Santander\s+/, '');
     const pagoDe = c => {
       if (+c === +s.c){
         if (s.pendiente > 0.005) return { monto: s.pendiente, nota: limiteDe(t, c) < hoy ? 'venció: págalo cuanto antes' : 'para no generar intereses', tarde: limiteDe(t, c) < hoy };
-        return { monto: s.stmt.total || 0, nota: s.stmt.total > 0 ? 'ya pagado ✓' : 'sin saldo', ok: true };
+        return { monto: s.stmt.total || 0, nota: s.stmt.total > 0 ? `pagaste ${money.format(s.stmt.total)}` : 'no había nada que pagar', ok: true };
       }
       if (+c === +sig) return { monto: s.estimado, nota: 'estimado: lo que llevas + mensualidades', aprox: true };
       if (c > sig){ const q = cq[t.id + '|' + iso(c)] || 0; return { monto: q, nota: q ? 'mensualidades, más lo que gastes' : 'solo lo que gastes ese mes', aprox: true }; }
@@ -4222,7 +4227,7 @@ function eventosMes(y, m){
     for (let k = -2; k <= 0; k++){
       const c = corteDe(t, y, m + k), lim = limiteDe(t, c);
       if (k === 0) add(c.getDate(), { tipo: 'corte', ico: '✂️', t: `Corte ${nom}`, nota: 'cierra el periodo' });
-      if (lim.getFullYear() === y && lim.getMonth() === m){ const p = pagoDe(c); if (p) add(lim.getDate(), { tipo: 'pago', ico: '💳', t: `Pagar ${nom}`, ...p }); }
+      if (lim.getFullYear() === y && lim.getMonth() === m){ const p = pagoDe(c); if (p) add(lim.getDate(), p.ok ? { tipo: 'pagado', ico: '✅', t: `Pagaste ${nom}`, ...p } : { tipo: 'pago', ico: '💳', t: `Pagar ${nom}`, ...p }); }
     }
   });
   state.fijos.forEach(f => add(Math.min(f.dia, dim), { tipo: 'fijo', ico: (CAT[f.cat] || CAT.otros).ico, t: f.nombre, monto: f.monto, nota: 'gasto fijo' }));
@@ -4248,7 +4253,7 @@ function evBtn(e, i, fecha){
   b.innerHTML = '<span class="ei"></span><span class="et"><b></b><small></small></span><span class="em num"></span>';
   b.querySelector('.ei').textContent = e.ico; b.querySelector('b').textContent = e.t;
   b.querySelector('small').textContent = [fecha, e.nota].filter(Boolean).join(' · ');
-  b.querySelector('.em').textContent = e.monto == null ? '' : (e.aprox ? '≈ ' : '') + money.format(e.monto);
+  b.querySelector('.em').textContent = e.ok ? '✓ Pagado' : e.monto == null ? '' : (e.aprox ? '≈ ' : '') + money.format(e.monto);
   return b;
 }
 function renderCal(){
@@ -4261,7 +4266,7 @@ function renderCal(){
   Object.values(ev).flat().forEach(e => { if (e.tipo === 'pago' && !e.ok) totTj += e.monto || 0; if (e.tipo === 'fijo') totFx += e.monto || 0; });
   box.innerHTML = `<div class="cal-nav"><button type="button" data-n="-1" aria-label="Mes anterior">‹</button><b></b><button type="button" data-n="0">Hoy</button><button type="button" data-n="1" aria-label="Mes siguiente">›</button></div>
     <div class="cal-tot"></div><div class="cal-grid"></div>
-    <div class="cal-ley"><span style="--dc:${EV_COL.pago}"><i></i>Pago de tarjeta</span><span style="--dc:${EV_COL.corte}"><i></i>Corte</span><span style="--dc:${EV_COL.fijo}"><i></i>Fijo</span><span style="--dc:${EV_COL.prest}"><i></i>Préstamo</span><span style="--dc:${EV_COL.meta}"><i></i>Metas</span><span><i style="background:color-mix(in srgb,var(--accent) 40%,transparent)"></i>Lo que gastaste ese día</span></div>
+    <div class="cal-ley"><span style="--dc:${EV_COL.pago}"><i></i>Pago de tarjeta</span><span style="--dc:${EV_COL.pagado}"><i></i>Ya pagado</span><span style="--dc:${EV_COL.corte}"><i></i>Corte</span><span style="--dc:${EV_COL.fijo}"><i></i>Fijo</span><span style="--dc:${EV_COL.prest}"><i></i>Préstamo</span><span style="--dc:${EV_COL.meta}"><i></i>Metas</span><span><i style="background:color-mix(in srgb,var(--accent) 40%,transparent)"></i>Lo que gastaste ese día</span></div>
     <div class="cal-det"></div>`;
   const tMes = fmtD(plMes, { month: 'long', year: 'numeric' }); box.querySelector('.cal-nav b').textContent = tMes.charAt(0).toUpperCase() + tMes.slice(1);
   box.querySelectorAll('.cal-nav button').forEach(b => b.addEventListener('click', () => {
@@ -4314,7 +4319,7 @@ function renderCal(){
     vencidos.forEach((e, i) => det.append(evBtn(e, i, 'vencido')));
     lista.sort((a, b) => a[0] - b[0]).forEach(([f, e], i) => {
       const dd = difDias(hoy, f);
-      det.append(evBtn(e, i + vencidos.length, dd === 0 ? 'hoy' : dd === 1 ? 'mañana' : `${fmtD(f, { weekday: 'short', day: 'numeric', month: 'short' })} · en ${dd} días`));
+      det.append(evBtn(e, i + vencidos.length, e.ok ? fmtD(f, { day: 'numeric', month: 'short' }) : dd === 0 ? 'hoy' : dd === 1 ? 'mañana' : `${fmtD(f, { weekday: 'short', day: 'numeric', month: 'short' })} · en ${dd} días`));
     });
     if (!lista.length && !vencidos.length) det.append(Object.assign(document.createElement('p'), { className: 'pl-empty', textContent: 'No tienes pagos en los próximos 30 días. Agrega tus tarjetas o tus gastos fijos para verlos aquí.' }));
   }
