@@ -65,6 +65,12 @@ button{cursor:pointer}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:600;color:var(--ink-2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.nav-p{font-size:13px;padding:8px 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nav-hoy{white-space:nowrap}
+.nav-hoy:disabled{opacity:.55;cursor:default}
+.nav-hoy.lejos{background:var(--oro, #e0b84a);color:#1b1405;border-color:transparent;font-weight:700;animation:hoyPulso 1.8s ease-in-out 2}
+@keyframes hoyPulso{50%{transform:scale(1.06)}}
+@media (max-width:599px){ .nav-p{padding:7px 9px;font-size:12px} .nav-v{display:none} }
 .nav{display:flex;align-items:center;gap:6px}
 .icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:1.1rem}
 .ghost{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem}
@@ -872,9 +878,9 @@ body.privado .total, body.privado .num{letter-spacing:.04em}
       <button data-v="mes" aria-pressed="true">Mes</button>
     </div>
     <div class="nav">
-      <button class="icon-btn" id="prev" aria-label="Periodo anterior">‹</button>
-      <button class="ghost" id="hoy">Hoy</button>
-      <button class="icon-btn" id="next" aria-label="Periodo siguiente">›</button>
+      <button class="ghost nav-p" id="prev" aria-label="Ver periodo anterior">‹</button>
+      <button class="ghost nav-hoy" id="hoy">Hoy</button>
+      <button class="ghost nav-p" id="next" aria-label="Ver periodo siguiente">›</button>
       <button class="ghost" id="btnBudget">Presupuestos</button>
     </div>
   </header>
@@ -1895,8 +1901,24 @@ function generarCuotas(){
   });
   return out;
 }
+function pintarNav(){
+  const s0 = startOf(vista, ancla), ant = addP(vista, s0, -1), sig = addP(vista, s0, 1);
+  const actual = +startOf(vista, new Date()) === +s0;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1).replace('.', '');
+  const corto = d => vista === 'mes' ? cap(fmtD(d, {month:'short'})) + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '')
+    : vista === 'dia' ? fmtD(d, {day:'numeric', month:'short'}).replace('.', '') : 'Sem. ' + fmtD(d, {day:'numeric', month:'short'}).replace('.', '');
+  const largo = d => vista === 'mes' ? fmtD(d, {month:'long', year:'numeric'}) : vista === 'dia' ? fmtD(d, {weekday:'long', day:'numeric', month:'long'}) : 'la semana del ' + fmtD(d, {day:'numeric', month:'long'});
+  const nombreHoy = {dia:'Hoy', semana:'Esta semana', mes:'Este mes'}[vista];
+  $('#prev').textContent = '‹ ' + corto(ant); $('#prev').title = 'Ver ' + largo(ant);
+  $('#next').textContent = corto(sig) + ' ›'; $('#next').title = 'Ver ' + largo(sig);
+  const h = $('#hoy');
+  h.innerHTML = actual ? nombreHoy : '↩ <span class="nav-v">Volver a </span>' + (innerWidth < 600 ? nombreHoy : nombreHoy.toLowerCase());
+  h.disabled = actual; h.classList.toggle('lejos', !actual);
+  h.title = actual ? 'Estás viendo ' + nombreHoy.toLowerCase() : 'Estás viendo ' + largo(s0) + '. Toca para regresar a ' + nombreHoy.toLowerCase();
+}
 function render(){
   cuotasCache = generarCuotas();
+  pintarNav();
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vista));
   const [s, e] = rango(vista, ancla);
   const lista = enRango(s, e);
