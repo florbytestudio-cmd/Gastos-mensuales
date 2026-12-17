@@ -180,6 +180,9 @@ label.f{display:grid;gap:6px;font-size:.88rem;font-weight:600;color:var(--ink-2)
 
 /* Gastos fijos */
 .fixed{margin-bottom:18px}
+.pl-bud{border:1px solid var(--line);background:transparent;color:var(--ink-2);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600}
+[data-sec="plan"] > .fx-head{flex-wrap:nowrap} [data-sec="plan"] > .fx-head .hd-act{flex:none}
+.pl-bud:hover{color:var(--ink);border-color:var(--accent)}
 .fx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .fx-alert{margin:4px 0 16px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--up) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--up) 35%,transparent);font-size:.93rem;display:grid;gap:4px}
 .fx-alert b{color:var(--up)}
@@ -478,10 +481,9 @@ dialog.bv{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}
   body:not(.locked) .fab{width:58px;height:58px;padding:0;justify-content:center;border-radius:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px))}
   .fab .fab-t{display:none}
   .fab span{font-size:2rem}
-  body[data-tab="casa"] .top .seg, body[data-tab="casa"] #btnBudget{display:none}
+  body[data-tab="casa"] .top .seg{display:none}
   body[data-tab="tarjetas"] .top .seg, body[data-tab="tarjetas"] .top .nav{display:none}
-  body[data-tab="fijos"] .top .seg, body[data-tab="fijos"] #btnBudget{display:none}
-  body[data-tab="movs"] #btnBudget{display:none}
+  body[data-tab="fijos"] .top .seg{display:none}
   section.grid + section.grid{margin-top:0}
   .grid{gap:14px}
   .fixed{margin-bottom:0}
@@ -608,10 +610,9 @@ body.sec-anim .wrap [data-sec].on, body.sec-anim .wrap .top{animation:secIn .32s
   .subseg button:hover{color:var(--ink)}
   .subseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   section.grid + section.grid{margin-top:0}
-  body[data-tab="casa"] .top .seg, body[data-tab="casa"] #btnBudget{display:none}
+  body[data-tab="casa"] .top .seg{display:none}
   body[data-tab="tarjetas"] .top .seg, body[data-tab="tarjetas"] .top .nav{display:none}
-  body[data-tab="fijos"] .top .seg, body[data-tab="fijos"] #btnBudget{display:none}
-  body[data-tab="movs"] #btnBudget{display:none}
+  body[data-tab="fijos"] .top .seg{display:none}
   /* una tarjeta a la vez, con selector arriba (como en el celular) */
   .tj-pick-row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
   .tj-pick-row button{flex:none;border:2px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 16px;text-align:left;display:grid;gap:2px;position:relative;transition:transform .15s,border-color .2s,background .2s}
@@ -825,7 +826,7 @@ body.navidad:not(.locked) .tabbar{border-top-color:color-mix(in srgb,var(--oro) 
 .rp-prev{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 0;min-height:0}
 .rp-prev span{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink);border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:600;animation:mvIn .25s ease both}
 .rp-ayuda{margin:-4px 0 0;font-size:.78rem;color:var(--ink-2)}
-body[data-tab="plan"] .top .seg, body[data-tab="plan"] #btnBudget, body[data-tab="plan"] .top .nav{display:none}
+body[data-tab="plan"] .top .seg, body[data-tab="plan"] .top .nav{display:none}
 @media (min-width:900px){
   #plCal:not([hidden]){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);column-gap:24px;align-items:start}
   #plCal > .cal-nav, #plCal > .cal-tot{grid-column:1 / -1}
@@ -902,7 +903,6 @@ body.privado .total, body.privado .num{letter-spacing:.04em}
       <button class="ghost nav-p" id="prev" aria-label="Ver periodo anterior">‹</button>
       <button class="ghost nav-hoy" id="hoy">Hoy</button>
       <button class="ghost nav-p" id="next" aria-label="Ver periodo siguiente">›</button>
-      <button class="ghost" id="btnBudget">Presupuestos</button>
     </div>
   </header>
 
@@ -937,6 +937,7 @@ body.privado .total, body.privado .num{letter-spacing:.04em}
   <section class="panel fixed" aria-labelledby="plTitle" data-sec="plan">
     <div class="fx-head">
       <div><h2 id="plTitle">Plan</h2><p class="sub" id="plSub">Tus pagos del mes, tus metas de ahorro, lo que te deben y tu trading.</p></div>
+      <div class="hd-act"><button type="button" class="pl-bud" id="btnBudget" title="Cuánto quieres gastar como máximo al mes en cada categoría">📊 Presupuestos</button></div>
     </div>
     <div class="mv-seg pl-seg" id="plSeg" role="tablist" aria-label="Partes del plan">
       <button type="button" data-p="cal">🗓️ Calendario</button><button type="button" data-p="metas">🎯 Metas</button><button type="button" data-p="prest">🤝 Préstamos</button><button type="button" data-p="trading">📈 Trading</button>
@@ -2041,7 +2042,7 @@ function render(){
   const f = factorPresupuesto(vista, s);
   const ul = $('#cats'); ul.innerHTML = '';
   const tieneBudget = CATS.some(c => state.presupuestos[c.id] > 0);
-  $('#catSub').textContent = (tieneBudget ? `Gastado contra presupuesto del ${periodWord[vista]}` : 'Define presupuestos para ver cuánto te queda') + (efectivo > 0 ? ' · incluye efectivo' : '');
+  $('#catSub').textContent = (tieneBudget ? `Gastado contra presupuesto del ${periodWord[vista]}` : 'Pon presupuestos en Plan › 📊 Presupuestos para ver cuánto te queda') + (efectivo > 0 ? ' · incluye efectivo' : '');
   const maxCat = Math.max(...CATS.map(c => porCatTodo[c.id]), 1);
   CATS.filter(c => catVisible(c) || porCatTodo[c.id] > 0 || state.presupuestos[c.id] > 0).forEach(c => {
     const gast = porCatTodo[c.id];
