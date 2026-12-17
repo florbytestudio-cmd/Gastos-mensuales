@@ -1110,6 +1110,18 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
 @keyframes spTexto{from{opacity:0;transform:translateY(8px)}}
 @keyframes spCarga{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){ .splash *{animation:none!important} }
+
+/* tarjetas claras y selector de color */
+.cc.clara .cc-f,.cc.clara .cc-b{box-shadow:0 10px 24px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.08)}
+.cc.clara .cc-st{background:rgba(0,0,0,.07)}
+.cc.clara .cc-bar{background:rgba(0,0,0,.1)}
+.cc.clara .cc-f::after{border-color:rgba(0,0,0,.04)}
+.cc.clara .cc-mag{background:rgba(0,0,0,.75)}
+.tcol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.tcol button{width:40px;height:26px;border-radius:6px;border:0;background:var(--cbg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);cursor:pointer;position:relative;transition:transform .15s}
+.tcol button.auto::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:.75rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tcol button[aria-checked="true"]{outline:3px solid var(--accent);outline-offset:2px;transform:scale(1.08)}
+.tcol-n{flex-basis:100%;color:var(--ink-2)}
 </style>
 </head>
 <body class="locked">
@@ -1531,6 +1543,9 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
       <label class="f">Límite de crédito <input class="inp num" id="tLimite" inputmode="decimal" placeholder="$0.00"></label>
       <label class="f" style="flex:0 1 110px">Día de corte <input class="inp num" id="tCorte" type="number" min="1" max="31" inputmode="numeric"></label>
       <label class="f" style="flex:0 1 110px">Día límite de pago <input class="inp num" id="tPago" type="number" min="1" max="31" inputmode="numeric"></label>
+    </div>
+    <div class="f"><span>Color de la tarjeta</span>
+      <div class="tcol" id="tColor" role="radiogroup" aria-label="Color de la tarjeta"></div>
     </div>
     <details class="f" id="tRefBox">
       <summary>Saldos con los que arranca la tarjeta</summary>
@@ -3414,7 +3429,7 @@ function vacioIlu(tipo, titulo, texto, cls = ''){
 
 // ---------- tarjeta "física": colores del banco, se voltea para ver fechas ----------
 const MARCAS = [
-  [/like ?u/i, 'Santander', 'linear-gradient(135deg,#ff3b30 0%,#d10000 45%,#7a0000 100%)', '#fff'],
+  [/like ?u/i, 'Santander', 'linear-gradient(135deg,#ffffff 0%,#f1f2f4 50%,#d8dce2 100%)', '#1b1f24', '#ec0000'],
   [/gold|oro/i, null, 'linear-gradient(135deg,#f3dc8c 0%,#c9a03a 40%,#8a6a1c 100%)', '#2b1f05'],
   [/platinum|platino/i, null, 'linear-gradient(135deg,#eef1f4 0%,#b9c0c8 50%,#7d8792 100%)', '#1c232b'],
   [/bbva/i, 'BBVA', 'linear-gradient(135deg,#1d73c9 0%,#0b3f80 55%,#061f45 100%)', '#fff'],
@@ -3431,11 +3446,28 @@ const MARCAS = [
   [/stori/i, 'Stori', 'linear-gradient(135deg,#3a4fa8 0%,#1a2b6b 60%,#0d1638 100%)', '#fff'],
   [/costco/i, 'Costco', 'linear-gradient(135deg,#3b7dd8 0%,#e31837 100%)', '#fff'],
 ];
+// colores que puedes elegir al editar una tarjeta
+const COLORES_TJ = {
+  blanca:   { n: 'Blanca',      bg: 'linear-gradient(135deg,#ffffff 0%,#f1f2f4 50%,#d8dce2 100%)', fg: '#1b1f24', solid: '#8a939e' },
+  plateada: { n: 'Plateada',    bg: 'linear-gradient(135deg,#eef1f4 0%,#b9c0c8 50%,#7d8792 100%)', fg: '#1c232b', solid: '#7d8792' },
+  dorada:   { n: 'Dorada',      bg: 'linear-gradient(135deg,#f3dc8c 0%,#c9a03a 40%,#8a6a1c 100%)', fg: '#2b1f05', solid: '#b8902c' },
+  negra:    { n: 'Negra',       bg: 'linear-gradient(135deg,#4a4e55 0%,#1f2125 50%,#08090a 100%)', fg: '#fff', solid: '#2b2e33' },
+  roja:     { n: 'Roja',        bg: 'linear-gradient(135deg,#ff3b30 0%,#d10000 45%,#7a0000 100%)', fg: '#fff', solid: '#d10000' },
+  azul:     { n: 'Azul',        bg: 'linear-gradient(135deg,#1d73c9 0%,#0b3f80 55%,#061f45 100%)', fg: '#fff', solid: '#1464a5' },
+  celeste:  { n: 'Celeste',     bg: 'linear-gradient(135deg,#7cc8ff 0%,#2f95e8 55%,#14609e 100%)', fg: '#fff', solid: '#2f95e8' },
+  verde:    { n: 'Verde',       bg: 'linear-gradient(135deg,#3fcf8e 0%,#12945e 55%,#08512f 100%)', fg: '#fff', solid: '#12945e' },
+  morada:   { n: 'Morada',      bg: 'linear-gradient(135deg,#a64ff0 0%,#820ad1 55%,#4b0580 100%)', fg: '#fff', solid: '#820ad1' },
+  rosa:     { n: 'Rosa',        bg: 'linear-gradient(135deg,#ff4fb8 0%,#d4008a 50%,#7a0050 100%)', fg: '#fff', solid: '#d4008a' },
+  naranja:  { n: 'Naranja',     bg: 'linear-gradient(135deg,#ffa94d 0%,#f76707 55%,#a33e00 100%)', fg: '#fff', solid: '#f76707' },
+  turquesa: { n: 'Turquesa',    bg: 'linear-gradient(135deg,#4fe0cf 0%,#0ca69a 55%,#06615a 100%)', fg: '#fff', solid: '#0ca69a' },
+};
 function marcaTj(t, i){
   const n = t.nombre || '';
   const m = MARCAS.find(([re]) => re.test(n));
   const banco = (m && m[1]) || n.split(/\s+/)[0] || 'Tarjeta';
-  if (m){ const st = m[2].match(/#[0-9a-f]{6}/gi) || []; return { banco, bg: m[2], fg: m[3], solid: st[1] || st[0] }; }
+  const pre = t.color && COLORES_TJ[t.color];
+  if (pre) return { banco, bg: pre.bg, fg: pre.fg, solid: pre.solid, claro: pre.fg !== '#fff' };
+  if (m){ const st = m[2].match(/#[0-9a-f]{6}/gi) || []; return { banco, bg: m[2], fg: m[3], solid: m[4] || st[1] || st[0], claro: m[3] !== '#fff' }; }
   const c = ['#D1356E', '#2B87C8', '#7C5CE6', '#E0582B', '#2F9E5B', '#C28A00', '#0F8C8C', '#8B5E3C'][i % 8];
   return { banco, bg: `linear-gradient(135deg, color-mix(in srgb, ${c} 70%, #fff) 0%, ${c} 45%, color-mix(in srgb, ${c} 55%, #000) 100%)`, fg: '#fff', solid: c };
 }
@@ -3448,7 +3480,7 @@ function centrarTj(){
 function tarjetaFisica(t, s, i){
   const mk = marcaTj(t, i), sel = t.id === tjVista, warn = s.pendiente > 0.005 && s.diasLimite <= 3;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'cc' + (warn ? ' warn' : '') + (tjVolteadas.has(t.id) && sel ? ' flip' : '');
-  b.style.setProperty('--cbg', mk.bg); b.style.setProperty('--cfg', mk.fg); b.style.setProperty('--i', i);
+  b.style.setProperty('--cbg', mk.bg); b.style.setProperty('--cfg', mk.fg); b.style.setProperty('--i', i); if (mk.claro) b.classList.add('clara');
   b.setAttribute('aria-pressed', sel);
   const nombre = (t.nombre || '').replace(new RegExp('^' + mk.banco + '\\s*', 'i'), '') || t.nombre;
   const lim = t.limite || 0, pct = lim ? Math.min(100, Math.max(0, s.usado) / lim * 100) : 0;
@@ -3665,8 +3697,23 @@ function abrirTarjeta(t){
   $('#tUlt').value = ref.corte || ''; $('#tPagoCorte').value = ref.pagoCorte ?? ''; $('#tPagado').value = ref.pagado ?? ''; $('#tGastado').value = ref.gastadoExtra ?? '';
   $('#tRefBox').open = !t;
   $('#tDel').hidden = !t; $('#tErr').textContent = '';
+  tColor = (t && t.color) || 'auto'; pintarTColor();
   dlgT.showModal();
 }
+let tColor = 'auto';
+function pintarTColor(){
+  const box = $('#tColor'); box.innerHTML = '';
+  const nombre = $('#tNombre').value.trim() || 'Tarjeta', i = tEdit ? Math.max(0, state.tarjetas.indexOf(tEdit)) : state.tarjetas.length;
+  const auto = marcaTj({ nombre }, i);
+  [['auto', { n: 'Según el banco', bg: auto.bg }], ...Object.entries(COLORES_TJ)].forEach(([k, c]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', k === tColor);
+    b.title = c.n; b.setAttribute('aria-label', c.n); b.style.setProperty('--cbg', c.bg); if (k === 'auto') b.classList.add('auto');
+    b.addEventListener('click', () => { tColor = k; pintarTColor(); });
+    box.append(b);
+  });
+  const lb = document.createElement('small'); lb.className = 'tcol-n'; lb.textContent = tColor === 'auto' ? 'Según el banco' : COLORES_TJ[tColor].n; box.append(lb);
+}
+$('#tNombre').addEventListener('input', () => { if (tColor === 'auto') pintarTColor(); });
 $('#btnTarjeta').addEventListener('click', () => abrirTarjeta());
 $('#tCancel').addEventListener('click', () => dlgT.close());
 $('#tCorte').addEventListener('change', () => {
@@ -3690,8 +3737,8 @@ $('#formT').addEventListener('submit', ev => {
   if (pagado > pagoCorte + 0.005) return err('Lo pagado no puede ser mayor que el pago del corte');
   const prevRef = (tEdit && tEdit.ref) || {};
   const ref = { ...prevRef, corte: ult, pagoCorte, pagado, gastadoExtra: n0($('#tGastado').value), fecha: prevRef.fecha || iso(hoy0()) };
-  const datosT = { nombre, term, limite: r2(limite), diaCorte, diaPago, ref };
-  if (tEdit){ state.tarjetas = state.tarjetas.map(t => t.id === tEdit.id ? {...t, ...datosT} : t); toast(`${nombre} actualizada`); }
+  const datosT = { nombre, term, limite: r2(limite), diaCorte, diaPago, ref, color: tColor === 'auto' ? undefined : tColor };
+  if (tEdit){ state.tarjetas = state.tarjetas.map(t => { if (t.id !== tEdit.id) return t; const n = {...t, ...datosT}; if (!datosT.color) delete n.color; return n; }); toast(`${nombre} actualizada`); }
   else { state.tarjetas = [...state.tarjetas, {id: 't-' + uid(), ...datosT, msi: [], abonos: []}]; toast(`${nombre} agregada`); }
   dlgT.close(); render(); persist();
 });
