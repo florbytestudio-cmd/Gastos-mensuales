@@ -2245,6 +2245,7 @@ function pintarNav(){
 }
 function render(){
   if (!document.body.classList.contains('locked')) ocultarSplash();
+  privadoDeCuenta();
   cuotasCache = generarCuotas();
   pintarNav();
   try { pintarWrBtn(); } catch(e){}
@@ -5658,11 +5659,19 @@ function pintarOjo(){
   b.querySelector('span use').setAttribute('href', privado ? '#i-ojo-no' : '#i-ojo'); b.querySelector('b').textContent = privado ? 'Ver cifras' : 'Ocultar';
   b.title = b.ariaLabel = privado ? 'Mostrar cifras' : 'Ocultar cifras';
 }
+// se guarda en tu cuenta: al tocarlo en el celular se oculta también en la compu (y al revés), en vivo
 $('#btnOjo').addEventListener('click', () => {
   privado = !privado; try { localStorage.setItem('mis-gastos-privado', privado ? '1' : '0'); } catch(e){}
-  totalMostrado = null; pintarOjo(); render();
-  toast(privado ? '🙈 Cifras ocultas en este dispositivo · puedes seguir registrando gastos' : '👁️ Cifras visibles');
+  state.prefs = { ...(state.prefs || {}), privado };
+  totalMostrado = null; pintarOjo(); render(); persist();
+  toast(privado ? '🙈 Cifras ocultas en todos tus dispositivos · puedes seguir registrando gastos' : '👁️ Cifras visibles en todos tus dispositivos');
 });
+function privadoDeCuenta(){
+  const pv = state && state.prefs && typeof state.prefs.privado === 'boolean' ? state.prefs.privado : null;
+  if (pv === null || pv === privado) return;
+  privado = pv; try { localStorage.setItem('mis-gastos-privado', privado ? '1' : '0'); } catch(e){}
+  totalMostrado = null; pintarOjo();
+}
 pintarOjo();
 
 // ---------- total con animación ----------
