@@ -1128,6 +1128,7 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
 .cat .meta::before{content:none}
 /* menú de cuenta y "por pagar": solo en celular */
 .yo,.porpagar,.leg-mas,.cat-mas{display:none}
+.strip-leg li.leg-mas,.cats li.cat-mas{display:none}   /* solo existen en celular */
 .yo{width:38px;height:38px;border-radius:50%;border:0;place-items:center;font-weight:800;font-size:.95rem;color:var(--accent-ink,#fff);background:var(--accent);box-shadow:0 0 0 2px var(--surface),0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
 .yo.grande{display:grid;width:52px;height:52px;font-size:1.3rem;flex:none}
 .menu-sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;border-radius:22px 22px 0 0;background:var(--surface);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.25)}
@@ -1198,11 +1199,11 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
   .strip-leg li:nth-child(n+5):not(.leg-mas){display:none}
   .strip-leg.todas li{display:flex!important}
   .strip-leg.todas li.leg-mas{display:block!important}
-  .leg-mas{display:block;list-style:none;grid-column:1/-1}
+  .strip-leg li.leg-mas{display:block;list-style:none;grid-column:1/-1;padding:0}
   .leg-mas button,.cat-mas button{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:.85rem;padding:6px 0}
   .cats .cat.cero{display:none}
   .cats.todas .cat.cero{display:grid}
-  .cat-mas{display:block;list-style:none}
+  .cats li.cat-mas{display:block;list-style:none}
   .panel{padding:16px}
   .panel h2{font-size:1.05rem}
 }
