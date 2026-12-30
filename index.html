@@ -1380,6 +1380,13 @@ body.sin-datos section.grid.charts, body.sin-datos .strip-h, body.sin-datos .str
 .ps-it.ok .ps-c{background:var(--down);border-color:var(--down);color:#fff}
 .ps-c .ic{width:14px;height:14px;stroke-width:3}
 .bv-off{font-size:.82rem!important;opacity:.85}
+
+.d-saca{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;padding:0 12px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.d-saca[hidden]{display:none}
+.d-saca > summary{list-style:none;cursor:pointer;display:grid;padding:10px 0;gap:1px}
+.d-saca > summary::-webkit-details-marker{display:none}
+.d-saca > summary b{font-size:.92rem;color:var(--accent)} .d-saca > summary small{color:var(--ink-2);font-size:.8rem}
+.d-saca[open]{display:grid;gap:10px;padding-bottom:12px}
 </style>
 </head>
 <body class="locked">
@@ -2010,6 +2017,16 @@ body.sin-datos section.grid.charts, body.sin-datos .strip-h, body.sin-datos .str
     <h3 id="dTitle">Diferir compras</h3>
     <p class="sub" style="margin:-6px 0 0;color:var(--ink-2);font-size:.88rem">Palomea las compras que difieres juntas en la app de tu banco.</p>
     <div class="dlist" id="dList" role="group" aria-label="Compras"></div>
+    <details class="d-saca" id="dSaca">
+      <summary><b>¿No encuentras una compra?</b><small id="dSacaRes">Si la registraste dentro de un “Varios”, sácala de ahí</small></summary>
+      <p class="sh-info" id="dSacaInfo"></p>
+      <div class="row">
+        <label class="f">Compra <input class="inp" id="dsNom" maxlength="40" placeholder="Ej. Walmart"></label>
+        <label class="f" style="flex:0 1 130px">Monto <input class="inp num" id="dsMonto" inputmode="decimal" autocomplete="off" placeholder="$0.00"></label>
+      </div>
+      <button type="button" class="btn plain" id="dsBtn">Sacarla del Varios y palomearla</button>
+      <p class="err" id="dsErr"></p>
+    </details>
     <div class="dsel num" id="dSel"></div>
     <div class="row">
       <label class="f" style="flex:0 1 110px">Meses
@@ -4896,7 +4913,7 @@ function abrirDiferir(t, plan){
   sd.value = String(plan ? plan.meses : 6);
   $('#dMens').value = plan ? plan.mensualidad : ''; $('#dCom').value = plan && plan.comision ? plan.comision : ''; $('#dTasa').value = plan && plan.tasa != null ? plan.tasa : ''; $('#dCalc').open = false;
   $('#dDel').hidden = !plan; $('#dSave').textContent = plan ? 'Guardar cambios' : 'Diferir'; $('#dErr').textContent = '';
-  pintarD(); dlgD.showModal();
+  pintarD(); pintarSaca(); $('#dSaca').open = false; if (!dlgD.open) dlgD.showModal();
 }
 function calcD(){
   const ids = seleccionD(), monto = state.gastos.filter(g => ids.includes(g.id)).reduce((a, g) => a + g.monto, 0);
@@ -4931,6 +4948,44 @@ $('#dDel').addEventListener('click', () => {
   state.tarjetas = state.tarjetas.map(x => x.id !== t.id ? x : { ...x, planes: (x.planes || []).filter(p => p.id !== plan.id) });
   state.gastos = state.gastos.map(g => g.difPlan === plan.id ? { ...g, difPlan: null } : g);
   dlgD.close(); render(); persist(); toast('Diferido deshecho');
+});
+
+
+// ---------- sacar una compra de un "Varios" (cuando se registró junta con otras) ----------
+const esVarios = g => /^\s*varios\b/i.test(g.nota || '');
+function variosDe(t){
+  return comprasDiferibles(t, dCtx && dCtx.plan).map(x => x.g).filter(g => esVarios(g) && !g.difPlan)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.monto - a.monto);
+}
+function pintarSaca(){
+  const t = dCtx && dCtx.t, box = $('#dSaca'); if (!t) return;
+  const vs = variosDe(t), tot = r2(vs.reduce((a, g) => a + g.monto, 0));
+  box.hidden = !vs.length;
+  $('#dSacaInfo').textContent = vs.length ? `Tienes ${money.format(tot)} en ${vs.length === 1 ? 'un “Varios”' : vs.length + ' “Varios”'} con esta tarjeta. Escribe la compra con su monto exacto: la separo del Varios (lo que gastaste no cambia) y queda lista para diferir.` : '';
+  $('#dsErr').textContent = '';
+}
+$('#dsBtn').addEventListener('click', () => {
+  const t = dCtx.t, nom = $('#dsNom').value.trim(), monto = r2(num($('#dsMonto').value));
+  if (!nom) return void ($('#dsErr').textContent = 'Escribe qué compra es, por ejemplo “Walmart”');
+  if (!(monto > 0)) return void ($('#dsErr').textContent = 'Escribe el monto exacto de la compra');
+  const vs = variosDe(t), tot = r2(vs.reduce((a, g) => a + g.monto, 0));
+  if (monto > tot + 0.005) return void ($('#dsErr').textContent = `Tus “Varios” de esta tarjeta suman ${money.format(tot)}; no alcanza para sacar ${money.format(monto)}. Regístrala como gasto normal y luego quita esa cantidad de otro gasto.`);
+  // se toma de los Varios (del más reciente al más viejo); cada pedazo conserva la fecha de su Varios para no mover cortes
+  let falta = monto; const nuevos = [], cambios = {};
+  for (const v of vs){
+    if (falta <= 0.004) break;
+    const toma = r2(Math.min(v.monto, falta)); falta = r2(falta - toma);
+    cambios[v.id] = r2(v.monto - toma);
+    nuevos.push({ id: uid(), monto: toma, cat: v.cat, fecha: v.fecha, nota: nom, metodo: v.metodo || 'credito', tarjetaId: t.id, compartido: null, msiMeses: null, diferido: null, creado: Date.now(), deVarios: v.id });
+  }
+  const marcados = new Set(seleccionD());
+  state.gastos = [...state.gastos.filter(g => !(g.id in cambios) || cambios[g.id] > 0.004).map(g => g.id in cambios ? { ...g, monto: cambios[g.id] } : g), ...nuevos];
+  persist();
+  nuevos.forEach(n => marcados.add(n.id));
+  const plan = dCtx.plan; abrirDiferir(t, plan);
+  $('#dList').querySelectorAll('input').forEach(i => { if (marcados.has(i.value)) i.checked = true; });
+  pintarD(); $('#dsNom').value = ''; $('#dsMonto').value = '';
+  toast(`“${nom}” ${money.format(monto)} separado del Varios y palomeado`);
 });
 
 // ---------- ingresos (sueldo y trabajos extra) ----------
