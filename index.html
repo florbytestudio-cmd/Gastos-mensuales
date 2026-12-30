@@ -1303,10 +1303,87 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
 .av-prox{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem}
 .av-prox li{display:flex;justify-content:space-between;gap:10px;padding:4px 2px}
 .av-prox .av-h{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+
+/* ---------- tarjetas de vidrio (todas las vistas) ---------- */
+:root{--vid:color-mix(in srgb,var(--surface) 58%,transparent);--vid-borde:rgba(255,255,255,.65);--vid-brillo:rgba(255,255,255,.85);--vid-luz:rgba(255,255,255,.35);--vid-sombra:0 12px 32px -16px rgba(20,50,44,.28),0 2px 6px -2px rgba(20,50,44,.08)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--vid:color-mix(in srgb,var(--surface) 52%,transparent);--vid-borde:rgba(255,255,255,.10);--vid-brillo:rgba(255,255,255,.14);--vid-luz:rgba(255,255,255,.06);--vid-sombra:0 16px 40px -18px rgba(0,0,0,.7),0 2px 8px -2px rgba(0,0,0,.3)} }
+:root[data-theme="dark"]{--vid:color-mix(in srgb,var(--surface) 52%,transparent);--vid-borde:rgba(255,255,255,.10);--vid-brillo:rgba(255,255,255,.14);--vid-luz:rgba(255,255,255,.06);--vid-sombra:0 16px 40px -18px rgba(0,0,0,.7),0 2px 8px -2px rgba(0,0,0,.3)}
+/* fondo con manchas suaves de color para que el vidrio se note (en temas sin decoración propia) */
+body:not(.navidad):not(.temporada)::before{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
+  background:radial-gradient(38% 32% at 12% 18%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%),
+    radial-gradient(34% 30% at 88% 30%,color-mix(in srgb,#3FA7D6 22%,transparent),transparent 70%),
+    radial-gradient(40% 34% at 70% 88%,color-mix(in srgb,#F2B84B 20%,transparent),transparent 70%),
+    radial-gradient(30% 26% at 20% 80%,color-mix(in srgb,#9C7BE8 16%,transparent),transparent 70%);
+  filter:saturate(1.1);animation:manchas 28s ease-in-out infinite alternate}
+@keyframes manchas{to{transform:translate(2%,-2%) scale(1.05)}}
+body:not(.navidad):not(.temporada) .wrap{position:relative;z-index:1}
+.panel,.tj,.porpagar,.efe,.tjres,.atajos button,.tj-next,.tj-desp,.av-op,.tj-opc,.desp{
+  background:linear-gradient(135deg,var(--vid-luz),transparent 55%),var(--vid);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid var(--vid-borde);
+  box-shadow:inset 0 1px 0 var(--vid-brillo),inset 0 -1px 0 rgba(0,0,0,.03),var(--vid-sombra)}
+.tj{border-top:6px solid var(--cc)}
+.efe{border-style:solid}
+.tj-desp{border-left:3px solid var(--cc)}
+.desp{border-style:dashed}
+/* dentro del vidrio, los recuadros interiores también translúcidos */
+.panel .stat,.tj .tj-k > *,.tj .tj-due:not(.warn):not(.ok){background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+/* en temporada (no Navidad), mismo vidrio sin perder las franjas de cada tema */
+body.temporada .panel{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border-color:var(--vid-borde);box-shadow:inset 0 1px 0 var(--vid-brillo),var(--vid-sombra)}
+body.t-patrio .panel{background:linear-gradient(90deg,#006847 0 33.3%,#F4F4F4 33.3% 66.6%,#CE1126 66.6%) top/100% 4px no-repeat,linear-gradient(135deg,var(--vid-luz),transparent 55%),var(--vid)}
+body.t-muertos .panel{background:repeating-linear-gradient(90deg,#FF8C1A 0 18px,#D6336C 18px 36px,#7048E8 36px 54px,#FCC419 54px 72px) top/100% 4px no-repeat,linear-gradient(135deg,var(--vid-luz),transparent 55%),var(--vid)}
+body.t-anionuevo .panel,body.t-sanvalentin .panel{background:linear-gradient(135deg,var(--vid-luz),transparent 55%),var(--vid)}
+@media (prefers-reduced-motion:reduce){ body::before{animation:none!important} }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .panel,.tj,.porpagar,.efe,.tjres,.atajos button{background:var(--surface)} }
+
+/* ---------- pantalla de acceso ---------- */
+.auth{position:relative;z-index:2;background:radial-gradient(60% 45% at 15% 15%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(55% 45% at 90% 85%,color-mix(in srgb,#F2B84B 22%,transparent),transparent 70%),var(--bg)}
+.auth-card{background:linear-gradient(135deg,var(--vid-luz),transparent 55%),var(--vid)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid var(--vid-borde)!important;box-shadow:inset 0 1px 0 var(--vid-brillo),var(--vid-sombra);text-align:left}
+.auth-logo{width:64px;height:64px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:spPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.auth-logo svg{width:100%;height:100%;display:block}
+.auth-card .btn.primary{padding:14px;font-size:1rem}
+.auth-olvido{justify-self:center;font-size:.88rem;color:var(--accent)!important}
+#dlgClave .dlg{max-width:420px}
+/* Plan: pestañas que caben en el celular */
+@media (max-width:640px){
+  .pl-seg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;overflow:visible;padding:3px}
+  .pl-seg button{padding:8px 4px!important;font-size:.8rem!important;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .pl-seg button .ic{margin:0!important;width:18px!important;height:18px!important}
+  .pl-seg button[hidden]{display:none}
+}
+.aj-efe{margin-top:10px;font-size:.9rem}
+
+/* ---------- módulos que cada quien eligió ---------- */
+.m-no-fijos [data-sec="fijos"], .m-no-fijos #tabbar [data-t="fijos"],
+.m-no-plan [data-sec="plan"], .m-no-plan #tabbar [data-t="plan"],
+.m-no-presupuestos #btnBudget, .m-no-presupuestos #btnBudget2, .m-no-presupuestos #dlgMenu [data-a="presupuestos"],
+.m-simple #pnlPace{display:none !important}
+#plSeg[hidden]{display:none!important}
+.cat-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat-h h2{margin:0}
+/* cuenta sin gastos todavía: sin gráficas vacías */
+body.sin-datos section.grid.charts, body.sin-datos .strip-h, body.sin-datos .strip, body.sin-datos .strip-leg, body.sin-datos #subseg, body.sin-datos section.grid.lower{display:none!important}
+/* primeros pasos */
+.pasos{display:grid;gap:2px;max-width:520px;margin:0 0 16px;padding:12px 14px 8px;border-radius:18px;
+  background:linear-gradient(135deg,var(--vid-luz),transparent 55%),var(--vid);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid var(--vid-borde);box-shadow:inset 0 1px 0 var(--vid-brillo),var(--vid-sombra)}
+.pasos[hidden]{display:none}
+.ps-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ps-h b{display:block;font-size:1rem} .ps-h small{color:var(--ink-2);font-size:.8rem}
+.ps-x{border:0;background:transparent;color:var(--ink-2);font-size:.8rem;font-weight:600;padding:4px}
+.ps-barra{height:5px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin:8px 0 4px}
+.ps-barra i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .5s}
+.ps-it{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;border:0;background:transparent;text-align:left;padding:9px 2px;color:var(--ink);font-weight:600;font-size:.93rem}
+.ps-it + .ps-it{border-top:1px solid var(--line)}
+.ps-it.ok{color:var(--ink-2);font-weight:500;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink-2) 50%,transparent)}
+.ps-c{width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 50%,var(--line));display:grid;place-items:center}
+.ps-it.ok .ps-c{background:var(--down);border-color:var(--down);color:#fff}
+.ps-c .ic{width:14px;height:14px;stroke-width:3}
+.bv-off{font-size:.82rem!important;opacity:.85}
 </style>
 </head>
 <body class="locked">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-mandado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol><symbol id="i-restaurantes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v5a3 3 0 0 0 6 0V3M9 3v18M17.5 21V3c-1.9 1-3.2 3.4-3.2 6.6V13h3.2"/></symbol><symbol id="i-oxxo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-4.5h4V20"/></symbol><symbol id="i-renta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></symbol><symbol id="i-agua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.5 4.3 6 7.6 6 10.7a6 6 0 0 1-12 0c0-3.1 2.5-6.4 6-10.7Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></symbol><symbol id="i-luz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M8.5 14.6a6 6 0 1 1 7 0c-.8.6-1.5 1.5-1.5 2.4v1h-4v-1c0-.9-.7-1.8-1.5-2.4Z"/></symbol><symbol id="i-internet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-gas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.6 0-6-2.4-6-5.6 0-2.7 1.8-4.6 3-6.1.5 1.4 1.3 2.3 2.2 2.6-.4-3.3.8-6.1 3.3-8.4.3 3 2.1 4.9 3.3 6.6.8 1.2 1.2 2.6 1.2 4 0 4.2-2.7 6.9-7 6.9Z"/><path d="M12 21c-1.5 0-2.6-1.1-2.6-2.6 0-1.6 1.4-2.6 2.6-4 1.2 1.4 2.6 2.4 2.6 4 0 1.5-1.1 2.6-2.6 2.6Z"/></symbol><symbol id="i-hogar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h8v-9.5A2.5 2.5 0 0 0 14.5 9h-3A2.5 2.5 0 0 0 9 11.5V21ZM11 9V5.5h3.5L17 7.5M13 5.5V3.5"/><path d="M4.5 5.5 6 7M3.5 10h2M4.5 14.5 6 13"/></symbol><symbol id="i-subs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/><path d="M10.5 9.6v4.8l4-2.4-4-2.4Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-gasolina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 5v16M3.5 21h12M5 10h9M14 12h1.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 0 3 0V8.5L17.5 6"/></symbol><symbol id="i-seguro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-trading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17M4 16l5-5 3.5 3.5L20 7M15 7h5v5"/></symbol><symbol id="i-transporte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V6.5A2.5 2.5 0 0 1 8.5 4h7A2.5 2.5 0 0 1 18 6.5V17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1ZM6 12h12M8 18v2M16 18v2"/><circle cx="9" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-mascotas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/><path d="M12 12.5c2.3 0 5 3.3 5 5.6 0 1.5-1.2 2.4-2.5 2.4-1.1 0-1.7-.6-2.5-.6s-1.4.6-2.5.6C8.2 20.5 7 19.6 7 18.1c0-2.3 2.7-5.6 5-5.6Z"/></symbol><symbol id="i-ocio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5v-2a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v2M14.5 10v1.5M14.5 14v2.5"/></symbol><symbol id="i-tarjeta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></symbol><symbol id="i-otros" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5v-9Z"/><path d="m4 7.5 8 3.5 8-3.5M12 11v9"/></symbol><symbol id="i-efectivo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-debito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 12 4.5l8.5 5M5 9.5h14M6.5 10v7M10 10v7M14 10v7M17.5 10v7M4 20h16"/></symbol><symbol id="i-transferencia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol><symbol id="i-pareja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19.5c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.5 14.6c2.6-.3 4.5 1.3 5 4.4"/></symbol><symbol id="i-sueldo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17M11 12.5v1.5h2v-1.5"/></symbol><symbol id="i-extra" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.2a4.5 4.5 0 0 0-5.3 5.9L4 15.4a1.9 1.9 0 0 0 2.6 2.6l5.3-5.3a4.5 4.5 0 0 0 5.9-5.3l-2.7 2.7-2.3-.6-.6-2.3 2.4-3Z"/></symbol><symbol id="i-monedas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M10 15.6c.8 1.1 2.7 1.9 5 1.9 2.8 0 5-1.1 5-2.5v-4c0-1.4-2.2-2.5-5-2.5"/><path d="M10 15.6V18c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"/></symbol><symbol id="i-resumen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.6A8.5 8.5 0 1 0 20.4 13H11V3.6Z"/><path d="M14 3.3A8 8 0 0 1 20.7 10H14V3.3Z"/></symbol><symbol id="i-movs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol><symbol id="i-fijos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M15 14.2a3 3 0 1 1-1-2.2M15 11v1.8h-1.8"/></symbol><symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m12 11.8.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 14l2.1-.3.9-1.9Z"/></symbol><symbol id="i-meta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-prestamo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="3"/><path d="M3 13.5h2.5l3-1.3h4a1.6 1.6 0 0 1 0 3.2H10"/><path d="M12.5 15.4h3.8l3.1-2.5a1.6 1.6 0 0 1 2.1 2.4L17.6 19H8.5L5.5 20.5H3"/><path d="M3 12.5v8.5"/></symbol><symbol id="i-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-ojo-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.4-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-mas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol><symbol id="i-pregunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-msi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h2M11 13.5h2M14 13.5h2M8 16.5h2"/></symbol><symbol id="i-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3v-17Z"/><path d="M9 8h6M9 11.5h6"/></symbol><symbol id="i-engrane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol><symbol id="i-salir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol><symbol id="i-lapiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="i-basura" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol><symbol id="i-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-campana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-mandado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol><symbol id="i-restaurantes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v5a3 3 0 0 0 6 0V3M9 3v18M17.5 21V3c-1.9 1-3.2 3.4-3.2 6.6V13h3.2"/></symbol><symbol id="i-oxxo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-4.5h4V20"/></symbol><symbol id="i-renta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></symbol><symbol id="i-agua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.5 4.3 6 7.6 6 10.7a6 6 0 0 1-12 0c0-3.1 2.5-6.4 6-10.7Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></symbol><symbol id="i-luz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M8.5 14.6a6 6 0 1 1 7 0c-.8.6-1.5 1.5-1.5 2.4v1h-4v-1c0-.9-.7-1.8-1.5-2.4Z"/></symbol><symbol id="i-internet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-gas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.6 0-6-2.4-6-5.6 0-2.7 1.8-4.6 3-6.1.5 1.4 1.3 2.3 2.2 2.6-.4-3.3.8-6.1 3.3-8.4.3 3 2.1 4.9 3.3 6.6.8 1.2 1.2 2.6 1.2 4 0 4.2-2.7 6.9-7 6.9Z"/><path d="M12 21c-1.5 0-2.6-1.1-2.6-2.6 0-1.6 1.4-2.6 2.6-4 1.2 1.4 2.6 2.4 2.6 4 0 1.5-1.1 2.6-2.6 2.6Z"/></symbol><symbol id="i-hogar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h8v-9.5A2.5 2.5 0 0 0 14.5 9h-3A2.5 2.5 0 0 0 9 11.5V21ZM11 9V5.5h3.5L17 7.5M13 5.5V3.5"/><path d="M4.5 5.5 6 7M3.5 10h2M4.5 14.5 6 13"/></symbol><symbol id="i-subs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/><path d="M10.5 9.6v4.8l4-2.4-4-2.4Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-gasolina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 5v16M3.5 21h12M5 10h9M14 12h1.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 0 3 0V8.5L17.5 6"/></symbol><symbol id="i-seguro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-trading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17M4 16l5-5 3.5 3.5L20 7M15 7h5v5"/></symbol><symbol id="i-transporte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V6.5A2.5 2.5 0 0 1 8.5 4h7A2.5 2.5 0 0 1 18 6.5V17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1ZM6 12h12M8 18v2M16 18v2"/><circle cx="9" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-mascotas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/><path d="M12 12.5c2.3 0 5 3.3 5 5.6 0 1.5-1.2 2.4-2.5 2.4-1.1 0-1.7-.6-2.5-.6s-1.4.6-2.5.6C8.2 20.5 7 19.6 7 18.1c0-2.3 2.7-5.6 5-5.6Z"/></symbol><symbol id="i-ocio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5v-2a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v2M14.5 10v1.5M14.5 14v2.5"/></symbol><symbol id="i-tarjeta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></symbol><symbol id="i-otros" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5v-9Z"/><path d="m4 7.5 8 3.5 8-3.5M12 11v9"/></symbol><symbol id="i-efectivo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-debito" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 12 4.5l8.5 5M5 9.5h14M6.5 10v7M10 10v7M14 10v7M17.5 10v7M4 20h16"/></symbol><symbol id="i-transferencia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol><symbol id="i-pareja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19.5c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.5 14.6c2.6-.3 4.5 1.3 5 4.4"/></symbol><symbol id="i-sueldo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17M11 12.5v1.5h2v-1.5"/></symbol><symbol id="i-extra" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.2a4.5 4.5 0 0 0-5.3 5.9L4 15.4a1.9 1.9 0 0 0 2.6 2.6l5.3-5.3a4.5 4.5 0 0 0 5.9-5.3l-2.7 2.7-2.3-.6-.6-2.3 2.4-3Z"/></symbol><symbol id="i-monedas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M10 15.6c.8 1.1 2.7 1.9 5 1.9 2.8 0 5-1.1 5-2.5v-4c0-1.4-2.2-2.5-5-2.5"/><path d="M10 15.6V18c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"/></symbol><symbol id="i-resumen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.6A8.5 8.5 0 1 0 20.4 13H11V3.6Z"/><path d="M14 3.3A8 8 0 0 1 20.7 10H14V3.3Z"/></symbol><symbol id="i-movs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol><symbol id="i-fijos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M15 14.2a3 3 0 1 1-1-2.2M15 11v1.8h-1.8"/></symbol><symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m12 11.8.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 14l2.1-.3.9-1.9Z"/></symbol><symbol id="i-meta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-prestamo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="3"/><path d="M3 13.5h2.5l3-1.3h4a1.6 1.6 0 0 1 0 3.2H10"/><path d="M12.5 15.4h3.8l3.1-2.5a1.6 1.6 0 0 1 2.1 2.4L17.6 19H8.5L5.5 20.5H3"/><path d="M3 12.5v8.5"/></symbol><symbol id="i-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-ojo-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.4-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-mas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol><symbol id="i-pregunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-msi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h2M11 13.5h2M14 13.5h2M8 16.5h2"/></symbol><symbol id="i-recibo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3v-17Z"/><path d="M9 8h6M9 11.5h6"/></symbol><symbol id="i-engrane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol><symbol id="i-salir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol><symbol id="i-lapiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="i-basura" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol><symbol id="i-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-campana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol><symbol id="lgApp" viewBox="0 0 100 100"><defs><linearGradient id="lgG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#298F5E"/><stop offset="1" stop-color="#0A3826"/></linearGradient><linearGradient id="lgO2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38C"/><stop offset=".55" stop-color="#E6B840"/><stop offset="1" stop-color="#B3851A"/></linearGradient></defs><rect width="100" height="100" rx="22.5" fill="url(#lgG2)"/><g class="lg-billete"><rect x="24.5" y="19.5" width="45" height="20.5" rx="3" fill="#9EDBAD" stroke="#1F7347" stroke-width="1.2" transform="rotate(-9 47 30)"/><circle cx="47" cy="29.5" r="4.4" fill="none" stroke="#1F7347" stroke-width="1.2"/></g><rect x="17" y="33" width="62" height="46" rx="8" fill="#FAF8F1"/><rect x="17" y="33" width="62" height="7" rx="3.5" fill="#0A3826" opacity=".1"/><rect x="60" y="49" width="25" height="15" rx="7.5" fill="#E6E1D2"/><circle cx="67.5" cy="56.5" r="3" fill="#1A6642"/><g class="lg-moneda"><circle cx="70" cy="31.2" r="15" fill="#000" opacity=".2"/><circle cx="70" cy="30" r="15" fill="url(#lgO2)"/><circle cx="70" cy="30" r="12" fill="none" stroke="#73500a" stroke-opacity=".45" stroke-width="1"/><text x="70" y="36.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#664206">$</text></g></symbol></defs></svg>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="sp-logo"><svg class="sp-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#298F5E"/><stop offset="1" stop-color="#0A3826"/></linearGradient><linearGradient id="lgO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38C"/><stop offset=".55" stop-color="#E6B840"/><stop offset="1" stop-color="#B3851A"/></linearGradient></defs><rect width="100" height="100" rx="22.5" fill="url(#lgG)"/><g class="lg-billete"><rect x="24.5" y="19.5" width="45" height="20.5" rx="3" fill="#9EDBAD" stroke="#1F7347" stroke-width="1.2" transform="rotate(-9 47 30)"/><circle cx="47" cy="29.5" r="4.4" fill="none" stroke="#1F7347" stroke-width="1.2"/></g><rect x="17" y="33" width="62" height="46" rx="8" fill="#FAF8F1"/><rect x="17" y="33" width="62" height="7" rx="3.5" fill="#0A3826" opacity=".1"/><rect x="60" y="49" width="25" height="15" rx="7.5" fill="#E6E1D2"/><circle cx="67.5" cy="56.5" r="3" fill="#1A6642"/><g class="lg-moneda"><circle cx="70" cy="31.2" r="15" fill="#000" opacity=".2"/><circle cx="70" cy="30" r="15" fill="url(#lgO)"/><circle cx="70" cy="30" r="12" fill="none" stroke="#73500a" stroke-opacity=".45" stroke-width="1"/><text x="70" y="36.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#664206">$</text></g></svg></div>
   <p class="sp-nom">Mis gastos</p>
@@ -1314,12 +1391,14 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
 </div>
 <section class="auth" id="auth">
   <form class="auth-card" id="authForm" novalidate>
+    <div class="auth-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#lgApp"/></svg></div>
     <h1>Mis gastos</h1>
     <p id="authIntro">Entra con tu cuenta para ver tus gastos en todos tus dispositivos.</p>
     <label class="f">Correo <input class="inp" id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
     <label class="f">Contraseña <input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="6"></label>
     <p class="auth-msg" id="aMsg" role="status"></p>
     <button type="submit" class="btn primary" id="aLogin">Entrar</button>
+    <button type="button" class="linkbtn auth-olvido" id="aOlvido">¿Olvidaste tu contraseña?</button>
     <p class="sub" style="margin:0;text-align:center;font-size:.86rem">¿Aún no tienes cuenta? Pide acceso a quien te invitó.</p>
   </form>
 </section>
@@ -1351,6 +1430,7 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
     <p class="delta" id="delta"></p>
     <button type="button" class="wr-btn" id="wrBtn" hidden></button>
     <div class="porpagar" id="porPagar"></div>
+    <div class="pasos" id="pasos" hidden></div>
     <div class="efe" id="efeBox" hidden></div>
     <button type="button" class="tjres" id="tjRes" hidden></button>
     <div class="ingbox" id="ingBox"></div>
@@ -1438,7 +1518,7 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
   </div>
   <section class="grid lower">
     <div class="panel" data-sec="resumen" data-sub="cat">
-      <h2>Categorías</h2>
+      <div class="cat-h"><h2>Categorías</h2><button type="button" class="pl-bud" id="btnBudget2">📊 Presupuestos</button></div>
       <p class="sub" id="catSub">Gastado contra presupuesto</p>
       <ul class="cats" id="cats"></ul>
     </div>
@@ -1487,7 +1567,7 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
   <button data-t="movs"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-movs"/></svg></span>Gastos</button>
   <button data-t="casa"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-renta"/></svg></span>Casa</button>
   <button data-t="fijos"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-fijos"/></svg></span>Fijos</button>
-  <button data-t="plan"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-plan"/></svg></span>Plan</button>
+  <button data-t="plan"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-plan"/></svg></span><span class="tl">Plan</span></button>
   <button data-t="tarjetas"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-tarjeta"/></svg></span>Tarjetas</button>
 </nav>
 
@@ -1643,6 +1723,17 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
     </div>
     <ul class="av-prox" id="avProx"></ul>
     <div class="actions"><button type="button" class="btn plain" id="avCerrar">Listo</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgClave">
+  <form class="dlg" id="formClave" novalidate>
+    <h3 id="clTitle">Crea tu contraseña</h3>
+    <p class="sub" id="clSub" style="margin:-8px 0 0;color:var(--ink-2);font-size:.9rem">Con ella vas a entrar a Mis gastos desde cualquier dispositivo.</p>
+    <label class="f">Contraseña nueva <input class="inp" id="clP1" type="password" autocomplete="new-password" minlength="8"></label>
+    <label class="f">Repítela <input class="inp" id="clP2" type="password" autocomplete="new-password" minlength="8"></label>
+    <p class="auth-msg" id="clMsg" role="status"></p>
+    <div class="actions"><button type="submit" class="btn primary" id="clSave">Guardar contraseña</button></div>
   </form>
 </dialog>
 
@@ -1995,7 +2086,9 @@ body.t-muertos .panel h2::after{content:" 🌼";font-size:.75em}
       <small class="tema-nota" id="ajTemaNota"></small>
     </div>
     <div class="aj-grp"><b>Qué quieres ver</b><div id="ajMods"></div></div>
-    <div class="aj-grp"><b>Cómo pagas</b><div class="chips met" id="ajMets"></div></div>
+    <div class="aj-grp"><b>Cómo pagas</b><div class="chips met" id="ajMets"></div>
+      <label class="check aj-efe"><input type="checkbox" id="ajEfe"> Llevar el efectivo aparte (no se suma al total del mes)</label>
+    </div>
     <details class="aj-det"><summary>Categorías que no usas</summary><div class="aj-cats" id="ajCats"></div></details>
     <details class="aj-det" id="ajPass"><summary>Cambiar contraseña</summary>
       <div style="display:grid;gap:10px;padding-top:8px">
@@ -2107,7 +2200,10 @@ let pareja = null, miVinculo = null, miEmail = '', compEstado = 'cargando', comp
 const financiado = g => !g.virtual && !!g.tarjetaId && (g.msiMeses > 1 || !!(g.diferido && g.diferido.meses > 0) || !!(g.difPlan && planDe(g.difPlan)));
 const cuenta = g => g.virtual ? g.monto : financiado(g) ? 0 : g.compartido ? (+g.compartido.mio || 0) : g.monto;   // cada quien cuenta solo su parte
 let cuotasCache = [];
-const esEfectivo = g => !g.virtual && g.metodo === 'efectivo';   // el efectivo va aparte: no suma al total del mes
+// ¿el efectivo va aparte del total del mes? Lo eliges en Ajustes. Cuentas con historial de antes (la tuya) siguen como estaban; las nuevas lo suman.
+const cuentaVieja = () => state.gastos.some(g => g.creado && g.creado < 1798610400000);   // cuentas con historial de antes de abrir la app a más personas
+const efeAparte = () => { const v = state.prefs && state.prefs.efeAparte; if (typeof v === 'boolean') return v; return cuentaVieja(); };
+const esEfectivo = g => !g.virtual && g.metodo === 'efectivo' && efeAparte();
 const sumaT = arr => arr.reduce((a, g) => a + (esEfectivo(g) ? 0 : cuenta(g)), 0);
 const _gMemo = { a: null, b: null, c: null, v: null };
 const G = () => {   // se recalcula solo cuando cambian los gastos (los arreglos se reemplazan, nunca se mutan)
@@ -2329,11 +2425,13 @@ async function connectCloud(){
     return;
   }
   sb.auth.onAuthStateChange((evento, session) => {
-    if (session && session.user) setTimeout(() => entrarComo(session.user), 0);
+    if (evento === 'PASSWORD_RECOVERY') pedirClave = true;
+    if (session && session.user) setTimeout(() => { entrarComo(session.user); if (pedirClave) setTimeout(() => abrirClave(tipoEnlace === 'invite' ? 'invite' : 'recovery'), 400); }, 0);
     else if (evento === 'SIGNED_OUT') mostrarAcceso();
   });
   const { data } = await sb.auth.getSession();
-  if (data.session) entrarComo(data.session.user); else mostrarAcceso();
+  if (data.session){ entrarComo(data.session.user); if (pedirClave) setTimeout(() => abrirClave(tipoEnlace === 'invite' ? 'invite' : 'recovery'), 500); }
+  else mostrarAcceso(pedirClave ? 'El enlace ya no es válido o caducó. Pide uno nuevo con “¿Olvidaste tu contraseña?”.' : '');
   window.addEventListener('online', () => { if (hayPendiente()) persist(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && userId){ traerNube(); traerCompartidos(); } });
 }
@@ -2569,7 +2667,7 @@ function render(){
   const f = factorPresupuesto(vista, s);
   const ul = $('#cats'); ul.innerHTML = '';
   const tieneBudget = CATS.some(c => state.presupuestos[c.id] > 0);
-  $('#catSub').textContent = (tieneBudget ? `Gastado contra presupuesto del ${periodWord[vista]}` : 'Pon presupuestos en Plan › 📊 Presupuestos para ver cuánto te queda') + (efectivo > 0 ? ' · incluye efectivo' : '');
+  $('#catSub').textContent = (tieneBudget ? `Gastado contra presupuesto del ${periodWord[vista]}` : MP().presupuestos ? 'Ponle un límite a cada categoría con “Presupuestos” para ver cuánto te queda' : `Lo que gastaste por categoría este ${periodWord[vista]}`) + (efectivo > 0 && efeAparte() ? ' · incluye efectivo' : '');
   const maxCat = Math.max(...CATS.map(c => porCatTodo[c.id]), 1);
   CATS.filter(c => catVisible(c) || porCatTodo[c.id] > 0 || state.presupuestos[c.id] > 0).forEach(c => {
     const gast = porCatTodo[c.id];
@@ -2663,6 +2761,7 @@ function render(){
   renderAtajos();
   renderPagoTarjetas();
   pintarPorPagar();
+  try { pintarPasos(); } catch(e){ console.error(e); }
   aplicarPerfil();
   aplicarSecciones();
   renderTrend();
@@ -3697,12 +3796,13 @@ function pintarPorPagar(){
     const proxMes = t.sims.length ? fmtD(t.sims.slice().sort((a, b) => a.s.N - b.s.N)[0].s.N, { month: 'long' }) : '';
     filas.push({ ico: 'tarjeta', nom: 'Tarjetas', sub: `próximos cortes${proxMes ? ' de ' + proxMes : ''}`, monto: money.format(t.est), dest: 'tarjetas',
       alerta: t.pend > 0.005 && t.prox ? `+ ${money.format(t.pend)} por pagar · ${corto(t.prox.t.nombre)} ${cuandoTxt(t.prox.s.diasLimite)}` : '', warn: !!t.alertas });
-  } else if (MP().tarjetas) filas.push({ ico: 'tarjeta', nom: 'Tarjetas', sub: 'agrega tus tarjetas', monto: 'Agregar', dest: 'tarjetas' });
-  if (f) filas.push({ ico: 'fijos', nom: 'Fijos', sub: f.falta <= 0 ? 'todo listo este mes ✓' : `falta apartar de ${money0.format(f.total)}`, monto: f.falta <= 0 ? '✓' : money.format(Math.max(0, f.falta)), dest: 'fijos',
+  }
+  if (!MP().fijos){} else if (f) filas.push({ ico: 'fijos', nom: 'Fijos', sub: f.falta <= 0 ? 'todo listo este mes ✓' : `falta apartar de ${money0.format(f.total)}`, monto: f.falta <= 0 ? '✓' : money.format(Math.max(0, f.falta)), dest: 'fijos',
     alerta: f.urg ? `${f.urg} ${f.urg === 1 ? 'pago' : 'pagos'} en 3 días o menos` : '', warn: !!f.urg });
-  else filas.push({ ico: 'fijos', nom: 'Fijos', sub: 'membresías y servicios', monto: 'Agregar', dest: 'fijos' });
+  // (agregar fijos/tarjetas lo sugiere "Primeros pasos")
   if (k) filas.push({ ico: 'renta', nom: 'Casa', sub: k.pend ? `${k.pend} ${k.pend === 1 ? 'pendiente' : 'pendientes'}` : 'todo pagado ✓', monto: k.porPagar > 0.005 ? money.format(k.porPagar) : '✓', dest: 'casa',
     alerta: k.urg ? `${k.urg} ${k.urg === 1 ? 'pago' : 'pagos'} en 3 días o menos` : '', warn: !!k.urg });
+  box.hidden = !filas.length; if (!filas.length) return;
   const h = document.createElement('p'); h.className = 'pp-h'; h.textContent = 'Por pagar'; box.append(h);
   filas.forEach(r => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pp-row' + (r.warn ? ' warn' : '');
@@ -3907,6 +4007,77 @@ function revisarAvisos(forzar){
     const txt = `${money.format(p.monto)} · ${d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'vence en 2 días'} (${fCorta(p.lim)})`;
     if (avisosOn() && 'Notification' in window && Notification.permission === 'granted'){ try { new Notification(`💳 Paga tu ${nom}`, { body: txt, tag: k, icon: '/icon-192.png' }); } catch(e){} }
   });
+}
+
+
+// ---------- recuperar contraseña e invitaciones ----------
+// el enlace del correo (invitación o "olvidé mi contraseña") trae ?type=... en el #; lo leemos antes de que Supabase lo limpie
+const tipoEnlace = (() => { try { const h = new URLSearchParams(location.hash.replace(/^#/, '')); return h.get('type') || new URLSearchParams(location.search).get('type'); } catch(e){ return null; } })();
+let pedirClave = tipoEnlace === 'invite' || tipoEnlace === 'recovery';
+const dlgCl = $('#dlgClave');
+function abrirClave(tipo){
+  $('#clTitle').textContent = tipo === 'recovery' ? 'Crea una contraseña nueva' : '¡Bienvenido! Crea tu contraseña';
+  $('#clSub').textContent = tipo === 'recovery' ? 'Escríbela dos veces. Después entrarás con esta.' : 'Con ella vas a entrar a Mis gastos desde cualquier dispositivo.';
+  $('#clP1').value = ''; $('#clP2').value = ''; $('#clMsg').textContent = '';
+  if (!dlgCl.open) dlgCl.showModal(); setTimeout(() => $('#clP1').focus(), 60);
+}
+dlgCl.addEventListener('cancel', e => e.preventDefault());   // no se cierra sin guardarla
+$('#formClave').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const p1 = $('#clP1').value, p2 = $('#clP2').value, msg = $('#clMsg'); msg.className = 'auth-msg bad';
+  if (p1.length < 8) return void (msg.textContent = 'Usa al menos 8 caracteres.');
+  if (p1 !== p2) return void (msg.textContent = 'Las contraseñas no coinciden.');
+  $('#clSave').disabled = true; msg.className = 'auth-msg'; msg.textContent = 'Guardando…';
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  $('#clSave').disabled = false;
+  if (error){ msg.className = 'auth-msg bad'; msg.textContent = /different|same/i.test(error.message) ? 'Debe ser distinta a la anterior.' : traducir(error.message); return; }
+  pedirClave = false; try { history.replaceState(null, '', location.pathname); } catch(e){}
+  dlgCl.close(); toast('🔐 Contraseña guardada');
+  setTimeout(() => { try { revisarBienvenida(); } catch(e){} }, 300);
+});
+$('#aOlvido').addEventListener('click', async () => {
+  const email = $('#aEmail').value.trim(), m = $('#aMsg');
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ m.className = 'auth-msg bad'; m.textContent = 'Escribe tu correo arriba y vuelve a tocar “¿Olvidaste tu contraseña?”.'; $('#aEmail').focus(); return; }
+  if (!sb) return;
+  $('#aOlvido').disabled = true; m.className = 'auth-msg'; m.textContent = 'Enviando…';
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+  $('#aOlvido').disabled = false;
+  if (error){ m.className = 'auth-msg bad'; m.textContent = traducir(error.message); return; }
+  m.className = 'auth-msg ok'; m.textContent = `Si ${email} tiene cuenta, te llegará un correo con un enlace para crear una contraseña nueva. Revisa también tu spam.`;
+});
+// red de seguridad: si algo falla, avisa una vez en lugar de quedarse en blanco
+let errAvisado = 0;
+window.addEventListener('error', e => { if (!e.message || /ResizeObserver|Script error/i.test(e.message)) return; if (Date.now() - errAvisado < 60000) return; errAvisado = Date.now(); try { toast('Algo no salió bien en la pantalla. Si ves algo raro, recarga la página.'); } catch(_){} });
+window.addEventListener('unhandledrejection', e => { const m = String(e.reason && e.reason.message || e.reason || ''); if (/fetch|network|Failed|abort/i.test(m)) return; if (Date.now() - errAvisado < 60000) return; errAvisado = Date.now(); try { toast('Algo no salió bien. Si ves algo raro, recarga la página.'); } catch(_){} });
+
+
+// ---------- primeros pasos (según lo que eligió cada quien) ----------
+$('#btnBudget2').addEventListener('click', () => $('#btnBudget').click());
+function pintarPasos(){
+  const box = $('#pasos'); if (!box) return; box.innerHTML = '';
+  const m = MP(), pr = state.prefs || {};
+  if (pr.pasosOcultos || !userId || cuentaVieja()){ box.hidden = true; return; }
+  const items = [
+    ['Registra tu primer gasto', state.gastos.length > 0, () => abrir(null)],
+    m.tarjetas && ['Agrega tus tarjetas de crédito', state.tarjetas.length > 0, () => { irA('tarjetas'); abrirTarjeta(); }],
+    m.fijos && ['Agrega tus pagos fijos', state.fijos.length > 0, () => { irA('fijos'); cargarFm(null); dlgF.showModal(); }],
+    m.ingresos && ['Registra un ingreso', state.ingresos.length > 0, () => abrirIngreso()],
+    m.presupuestos && ['Ponle presupuesto a una categoría', Object.values(state.presupuestos || {}).some(v => v > 0), () => $('#btnBudget').click()],
+    m.metas && ['Crea tu primera meta de ahorro', metasDe().length > 0, () => { plVista = 'metas'; guardarPlanUI(); irA('plan'); renderPlan(); abrirMeta(null); }],
+    m.casa && ['Vincula a tu pareja', !!pareja, () => abrirPareja()],
+  ].filter(Boolean);
+  const hechos = items.filter(x => x[1]).length;
+  // Se quita sola cuando está todo hecho (y no regresa)
+  if (hechos === items.length){ box.hidden = true; if (state.gastos.length >= 3 && !pr.pasosOcultos){ state.prefs = { ...pr, pasosOcultos: true }; persist(); } return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="ps-h"><div><b>Primeros pasos</b><small>${hechos} de ${items.length} listos</small></div><button type="button" class="ps-x" aria-label="Ocultar primeros pasos">Ocultar</button></div>
+    <div class="ps-barra"><i style="width:${hechos / items.length * 100}%"></i></div>`;
+  items.forEach(([t, ok, fn]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ps-it' + (ok ? ' ok' : ''); b.disabled = ok;
+    b.innerHTML = `<span class="ps-c">${ok ? icS('check') : ''}</span><span></span>${ok ? '' : '<span class="pp-c">›</span>'}`;
+    b.children[1].textContent = t; if (!ok) b.addEventListener('click', fn); box.append(b);
+  });
+  box.querySelector('.ps-x').addEventListener('click', () => { state.prefs = { ...(state.prefs || {}), pasosOcultos: true }; persist(); pintarPasos(); toast('Listo. Todo sigue disponible desde sus pestañas y Ajustes.'); });
 }
 
 // ---------- microanimaciones ----------
@@ -4424,7 +4595,8 @@ function renderCasa(){
   const mes = startOf('mes', ancla), mk = mesKey(mes), nombreMes = fmtD(mes, {month:'long'});
   $('#csTitle').textContent = `Casa · ${nombreMes}`;
   const msg = (t, btnTxt, fn) => {
-    body.append(Object.assign(document.createElement('p'), {className:'fx-empty', textContent: t}));
+    if (/Cargando/.test(t)) body.append(Object.assign(document.createElement('p'), {className:'fx-empty', textContent: t}));
+    else body.append(vacioIlu('pareja', /pareja/.test(t) ? 'Casa es para compartir' : '', t));
     if (btnTxt){ const w = document.createElement('div'); w.className = 'cs-cta';
       const b = Object.assign(document.createElement('button'), {type:'button', className:'btn primary', textContent: btnTxt}); b.addEventListener('click', fn); w.append(b); body.append(w); }
   };
@@ -4884,7 +5056,7 @@ $('#iDup').addEventListener('click', () => {
 });
 
 // ---------- perfil: cuestionario de bienvenida y personalización ----------
-const MOD_TODO = { tarjetas: true, msi: true, diferir: true, compartido: true, casa: true, ingresos: true, simple: false, metodos: [], ocultas: [] };
+const MOD_TODO = { tarjetas: true, msi: true, diferir: true, compartido: true, casa: true, ingresos: true, fijos: true, calendario: true, presupuestos: true, metas: true, prestamos: true, trading: true, simple: false, metodos: [], ocultas: [] };
 const MP = () => ({ ...MOD_TODO, ...((state.perfil && state.perfil.modulos) || {}) });
 const MOD_INFO = [
   ['tarjetas', 'Tarjetas de crédito', 'Cortes, fecha límite, pagos y saldo de cada tarjeta'],
@@ -4893,6 +5065,12 @@ const MOD_INFO = [
   ['compartido', 'Gastos compartidos', 'Dividir gastos con tu pareja, familia o roomies'],
   ['casa', 'Casa con mi pareja', 'Renta, servicios y presupuestos del hogar entre dos'],
   ['ingresos', 'Ingresos', 'Sueldo y trabajos extra, comparados contra tus gastos'],
+  ['fijos', 'Pagos fijos y suscripciones', 'Netflix, gimnasio, internet… te avisa antes de que te cobren'],
+  ['calendario', 'Calendario de pagos', 'Todos tus pagos del mes en un calendario'],
+  ['presupuestos', 'Presupuestos', 'Un límite al mes por categoría y cuánto te queda'],
+  ['metas', 'Metas de ahorro', 'Juntar para un viaje, un auto o un fondo de emergencia'],
+  ['prestamos', 'Préstamos', 'Lo que te deben y lo que debes a otras personas'],
+  ['trading', 'Inversiones o trading', 'Lo que pagas y retiras en tus cuentas de inversión'],
   ['simple', 'Vista simple', 'Oculta las gráficas y deja solo lo esencial'],
 ];
 const PASOS_BV = [
@@ -4903,23 +5081,26 @@ const PASOS_BV = [
     ops: [['1', 'Una'], ['2', 'Dos'], ['3', 'Tres o más']] },
   { id: 'meses', si: r => (r.pagos || []).includes('credito'), tipo: 'multi', t: '¿Compras a meses?', d: 'Te mostramos cuánto pagas cada mes y cuánto te cuesta diferir.', excl: 'no',
     ops: [['msi', 'Meses sin intereses'], ['diferir', 'Difiero compras (con comisión o intereses)'], ['no', 'No uso meses']] },
+  { id: 'metas', tipo: 'multi', t: '¿Qué quieres lograr con la app?', d: 'Pondremos primero lo que más te sirve.',
+    ops: [['controlar', 'Saber en qué se me va el dinero'], ['ahorrar', 'Ahorrar más'], ['deudas', 'Pagar mis tarjetas a tiempo'], ['pareja', 'Organizar gastos en pareja']] },
+  { id: 'usar', tipo: 'multi', t: '¿Qué más te gustaría usar?', d: 'Solo verás lo que elijas; lo demás queda escondido y lo puedes prender en Ajustes cuando quieras.', excl: 'ninguno',
+    ops: [['fijos', '🔁 Pagos fijos y suscripciones'], ['calendario', '🗓️ Calendario de pagos'], ['presupuestos', '📊 Presupuestos por categoría'], ['metas', '🎯 Metas de ahorro'], ['prestamos', '🤝 Préstamos (me deben / debo)'], ['trading', '📈 Inversiones o trading'], ['ninguno', 'Nada más, solo mis gastos']] },
   { id: 'vive', tipo: 'uno', t: '¿Con quién compartes gastos?', d: 'Para dividir gastos y, si vives en pareja, llevar juntos los de la casa.',
     ops: [['solo', 'No comparto gastos'], ['pareja', 'Con mi pareja'], ['otros', 'Con familia o roomies']] },
   { id: 'vivienda', tipo: 'uno', t: '¿Pagas renta o hipoteca?', ops: [['renta', 'Renta'], ['hipoteca', 'Hipoteca'], ['no', 'Ninguna']] },
-  { id: 'fijos', tipo: 'multi', t: '¿Qué pagos fijos tienes cada mes?', d: 'Te avisamos antes de que te los cobren para que tengas el dinero apartado.', excl: 'ninguno',
+  { id: 'fijos', si: r => (r.usar || []).includes('fijos'), tipo: 'multi', t: '¿Qué pagos fijos tienes cada mes?', d: 'Te avisamos antes de que te los cobren para que tengas el dinero apartado.', excl: 'ninguno',
     ops: [['luz', '💡 Luz'], ['agua', '💧 Agua'], ['internet', '🌐 Internet'], ['celular', '📱 Celular'], ['streaming', '🎬 Streaming o apps'], ['gimnasio', '🏋️ Gimnasio'], ['ninguno', 'Ninguno']] },
   { id: 'auto', tipo: 'uno', t: '¿Tienes auto?', d: 'Para mostrarte gasolina y seguro solo si los usas.', ops: [['si', 'Sí'], ['no', 'No']] },
   { id: 'mascotas', tipo: 'uno', t: '¿Tienes mascotas?', ops: [['si', 'Sí'], ['no', 'No']] },
   { id: 'ingresos', tipo: 'multi', t: '¿De dónde vienen tus ingresos?', d: 'Para comparar lo que ganas contra lo que gastas. Es opcional.', excl: 'no',
     ops: [['sueldo', 'Sueldo fijo'], ['extra', 'Trabajos extra o freelance'], ['negocio', 'Negocio propio'], ['no', 'Prefiero no registrar ingresos']] },
   { id: 'frecuencia', si: r => (r.ingresos || []).includes('sueldo'), tipo: 'uno', t: '¿Cada cuándo te pagan?', ops: [['semanal', 'Cada semana'], ['quincenal', 'Cada quincena'], ['mensual', 'Cada mes']] },
-  { id: 'invierte', tipo: 'uno', t: '¿Inviertes o haces trading?', ops: [['si', 'Sí'], ['no', 'No']] },
-  { id: 'metas', tipo: 'multi', t: '¿Qué quieres lograr con la app?', d: 'Pondremos primero lo que más te sirve.',
-    ops: [['controlar', 'Saber en qué se me va el dinero'], ['ahorrar', 'Ahorrar más'], ['deudas', 'Pagar mis tarjetas a tiempo'], ['pareja', 'Organizar gastos en pareja']] },
   { id: 'detalle', tipo: 'uno', t: '¿Cómo prefieres ver tu información?', ops: [['completo', 'Completa, con gráficas y detalle'], ['simple', 'Simple, solo lo esencial']] },
 ];
 function modulosDe(r){
   const pagos = r.pagos || [], meses = r.meses || [], ing = r.ingresos || [];
+  // cuestionarios viejos (sin la pregunta "usar") lo dejan todo como estaba
+  const usar = r.usar || ['fijos', 'calendario', 'presupuestos', 'metas', 'prestamos', ...(r.invierte === 'no' ? [] : ['trading'])];
   return {
     tarjetas: pagos.includes('credito'),
     msi: pagos.includes('credito') && meses.includes('msi'),
@@ -4927,9 +5108,11 @@ function modulosDe(r){
     compartido: r.vive === 'pareja' || r.vive === 'otros',
     casa: r.vive === 'pareja',
     ingresos: ing.length > 0 && !ing.includes('no'),
+    fijos: usar.includes('fijos'), calendario: usar.includes('calendario'), presupuestos: usar.includes('presupuestos'),
+    metas: usar.includes('metas'), prestamos: usar.includes('prestamos'), trading: usar.includes('trading'),
     simple: r.detalle === 'simple',
     metodos: pagos.slice(),
-    ocultas: [...(r.auto === 'no' ? ['gasolina', 'seguro'] : []), ...(r.invierte === 'no' ? ['trading'] : []),
+    ocultas: [...(r.auto === 'no' ? ['gasolina', 'seguro'] : []), ...(!usar.includes('trading') ? ['trading'] : []),
               ...(r.vivienda === 'no' ? ['renta'] : []), ...(r.mascotas === 'no' ? ['mascotas'] : [])],
   };
 }
@@ -4948,7 +5131,14 @@ function respuestasSugeridas(){
   if (conceptosCasa().some(c => c.cat === 'renta') || gs.some(g => g.cat === 'renta')) r.vivienda = 'renta';
   if (gs.some(g => g.cat === 'gasolina' || g.cat === 'seguro')) r.auto = 'si';
   if (gs.some(g => g.cat === 'mascotas')) r.mascotas = 'si';
-  if (gs.some(g => g.cat === 'trading')) r.invierte = 'si';
+  const u = [];
+  if (state.fijos.length) u.push('fijos');
+  if (progDe().length || state.tarjetas.length) u.push('calendario');
+  if (Object.values(state.presupuestos || {}).some(v => v > 0)) u.push('presupuestos');
+  if (metasDe().length) u.push('metas');
+  if (prestDe().length) u.push('prestamos');
+  if (gs.some(g => g.cat === 'trading') || tradingDe().length) u.push('trading');
+  if (u.length) r.usar = u;
   const tipos = new Set(state.ingresos.map(x => x.tipo));
   if (tipos.size) r.ingresos = [...(tipos.has('sueldo') ? ['sueldo'] : []), ...(tipos.has('extra') ? ['extra'] : []), ...(tipos.has('otro') ? ['negocio'] : [])].filter(Boolean);
   return r;
@@ -4971,7 +5161,15 @@ function pintarBv(){
   $('#bvNext').textContent = bv.i === pasos.length - 1 ? 'Ver mi app' : 'Siguiente';
   const h = Object.assign(document.createElement('h2'), { id: 'bvTitle', textContent: p.t }); body.append(h);
   if (p.d) body.append(Object.assign(document.createElement('p'), { className: 'bv-d', textContent: p.d }));
-  if (bv.sug.has(p.id)) body.append(Object.assign(document.createElement('span'), { className: 'bv-sug', textContent: 'Sugerido según tus datos' }));
+  if (p.id === 'usar' && !bv.r.usar){
+    const g = bv.r.metas || [], u = new Set();
+    if (g.includes('ahorrar')) u.add('metas');
+    if (g.includes('controlar')) u.add('presupuestos');
+    if (g.includes('deudas')) { u.add('calendario'); u.add('fijos'); }
+    if ((bv.r.pagos || []).includes('credito')) u.add('calendario');
+    if (u.size){ bv.r.usar = [...u]; bv.sug.add('usar'); bv.sugTxt = 'Sugerido según lo que quieres lograr'; }
+  }
+  if (bv.sug.has(p.id)) body.append(Object.assign(document.createElement('span'), { className: 'bv-sug', textContent: p.id === 'usar' && bv.sugTxt ? bv.sugTxt : 'Sugerido según tus datos' }));
   if (p.tipo === 'texto'){
     const inp = Object.assign(document.createElement('input'), { className: 'inp', id: 'bvTexto', placeholder: p.ph, maxLength: 30, value: bv.r[p.id] || '' });
     inp.style.marginTop = '8px'; inp.addEventListener('input', () => { bv.r[p.id] = inp.value.trim(); });
@@ -5013,13 +5211,16 @@ function pintarBvFin(){
   $('#bvNext').textContent = 'Empezar';
   body.append(Object.assign(document.createElement('h2'), { id: 'bvTitle', textContent: `Listo, ${r.nombre}. Tu app quedó así:` }));
   const res = document.createElement('div'); res.className = 'bv-res';
-  MOD_INFO.filter(([k]) => k !== 'simple').forEach(([k, n, d]) => {
+  const offs = MOD_INFO.filter(([k]) => k !== 'simple' && !m[k]).map(([, n]) => n);
+  MOD_INFO.filter(([k]) => k !== 'simple' && m[k]).forEach(([k, n, d]) => {
     const ln = document.createElement('div'); ln.className = 'ln' + (m[k] ? '' : ' off');
     ln.append(Object.assign(document.createElement('span'), { textContent: m[k] ? '✓' : '—' }), Object.assign(document.createElement('div'), { innerHTML: '<b></b><br><small></small>' }));
     ln.querySelector('b').textContent = n; ln.querySelector('small').textContent = m[k] ? d : 'Oculto (lo activas en Ajustes)';
     res.append(ln);
   });
+  if (!res.childElementCount) res.append(Object.assign(document.createElement('p'), { className: 'bv-d', textContent: 'Solo tus gastos: registrar, ver en qué se va tu dinero y buscar. Sin nada extra.' }));
   body.append(res);
+  if (offs.length) body.append(Object.assign(document.createElement('p'), { className: 'bv-d bv-off', textContent: `Escondido (lo prendes en Ajustes cuando quieras): ${offs.join(', ')}.` }));
   if (m.ocultas.length) body.append(Object.assign(document.createElement('p'), { className: 'bv-d', textContent: `Escondimos categorías que no usas: ${m.ocultas.map(c => (CAT[c] || {}).name).filter(Boolean).join(', ')}.` }));
   if (m.simple) body.append(Object.assign(document.createElement('p'), { className: 'bv-d', textContent: 'Vista simple: sin gráficas, solo lo esencial.' }));
   // Primeros pasos según las respuestas
@@ -5045,6 +5246,7 @@ function guardarBienvenida(silencioso){
   if (!silencioso) toast(`¡Bienvenido, ${state.perfil.nombre}!`);
 }
 function revisarBienvenida(){
+  if (typeof pedirClave !== 'undefined' && pedirClave) return;
   if (!userId || state.perfil) return;
   try { if (localStorage.getItem(`${LS_KEY}:${userId}:bienvenida-saltada`) || localStorage.getItem('mis-gastos:saltar-bienvenida')) return; } catch(e){}
   abrirBienvenida();
@@ -5055,13 +5257,27 @@ function aplicarPerfil(){
   const m = MP(), b = document.body.classList;
   b.toggle('m-no-tarjetas', !m.tarjetas); b.toggle('m-no-casa', !m.casa); b.toggle('m-no-compartido', !m.compartido);
   b.toggle('m-no-ingresos', !m.ingresos); b.toggle('m-simple', !!m.simple);
+  ['fijos', 'calendario', 'presupuestos', 'metas', 'prestamos'].forEach(k => b.toggle('m-no-' + k, !m[k]));
+  const subsP = planSubs(), planOn = subsP.length > 0; b.toggle('m-no-plan', !planOn);
+  // si Plan solo tiene una cosa, la pestaña se llama como esa cosa
+  const unico = subsP.length === 1 ? { cal: ['Calendario', 'plan'], metas: ['Metas', 'meta'], prest: ['Préstamos', 'prestamo'], trading: ['Trading', 'trading'] }[subsP[0]] : ['Plan', 'plan'];
+  const tb = document.querySelector('#tabbar [data-t="plan"]');
+  if (tb){ const tl = tb.querySelector('.tl'); if (tl && tl.textContent !== unico[0]){ tl.textContent = unico[0]; tb.querySelector('use').setAttribute('href', '#i-' + unico[1]); } }
+  const pt = $('#plTitle'); if (pt && pt.firstChild) pt.firstChild.textContent = unico[0];
+  b.toggle('sin-datos', !state.gastos.length && !compG.length);
   const nombre = state.perfil && state.perfil.nombre;
   $('.brand').textContent = nombre ? `Hola, ${nombre}` : 'Mis gastos';
-  const oculto = { tarjetas: !m.tarjetas, casa: !m.casa };
+  const oculto = { tarjetas: !m.tarjetas, casa: !m.casa, fijos: !m.fijos, plan: !planSubs().length };
   if (oculto[tab]) tab = 'resumen';
   if ((sub === 'pareja' && !m.compartido) || (sub === 'ing' && !m.ingresos) || (sub === 'pago' && m.simple)) sub = 'cat';
 }
 const catVisible = c => !MP().ocultas.includes(c.id);
+// pestañas de Plan que le tocan a esta persona
+function planSubs(){
+  const m = MP(), tieneTr = tradingDe().length > 0 || state.gastos.some(g => g.cat === 'trading');
+  const pidioTr = !!(state.perfil && state.perfil.modulos && state.perfil.modulos.trading === true);
+  return [m.calendario && 'cal', m.metas && 'metas', m.prestamos && 'prest', m.trading && (tieneTr || pidioTr) && 'trading'].filter(Boolean);
+}
 const metodoVisible = id => { const ms = MP().metodos; return !ms.length || ms.includes(id); };
 
 // --- Ajustes
@@ -5069,6 +5285,7 @@ const dlgAj = $('#dlgAj'); let ajMets = [];
 function abrirAjustes(){
   const m = MP();
   $('#ajNombre').value = (state.perfil && state.perfil.nombre) || '';
+  $('#ajEfe').checked = efeAparte();
   pintarTemas();
   const mods = $('#ajMods'); mods.innerHTML = '';
   MOD_INFO.forEach(([k, n, d]) => {
@@ -5112,6 +5329,8 @@ $('#formAj').addEventListener('submit', ev => {
   mod.ocultas = [...$('#ajCats').querySelectorAll('input:checked')].map(i => i.dataset.c);
   const nombre = $('#ajNombre').value.trim();
   state.perfil = { ...(state.perfil || { respuestas: {}, version: 1, fecha: iso(hoy0()) }), nombre, modulos: mod };
+  state.prefs = { ...(state.prefs || {}), efeAparte: $('#ajEfe').checked };
+  totalMostrado = null;
   dlgAj.close(); render(); persist(); toast('Ajustes guardados');
 });
 $('#ajPSave').addEventListener('click', async () => {
@@ -5568,8 +5787,13 @@ document.querySelectorAll('#plSeg [data-p]').forEach(b => b.addEventListener('cl
 
 function renderPlan(){
   document.querySelectorAll('#plSeg [data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === plVista));
-  const trOn = catVisible(CAT.trading) || tradingDe().length > 0 || state.gastos.some(g => g.cat === 'trading');
-  $('#plSeg [data-p="trading"]').hidden = !trOn; if (!trOn && plVista === 'trading') plVista = 'cal';
+  const subs = planSubs();
+  document.querySelectorAll('#plSeg [data-p]').forEach(b => { b.hidden = !subs.includes(b.dataset.p); });
+  if (subs.length && !subs.includes(plVista)) plVista = subs[0];
+  $('#plSeg').hidden = subs.length < 2;
+  document.querySelectorAll('#plSeg [data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === plVista));
+  const nom = { cal: 'Tus pagos del mes', metas: 'tus metas de ahorro', prest: 'lo que te deben', trading: 'tu trading' };
+  const partes = subs.map(x => nom[x]); $('#plSub').textContent = partes.length ? (partes.length === 1 ? partes[0].charAt(0).toUpperCase() + partes[0].slice(1) : partes.slice(0, -1).join(', ').replace(/^./, c => c.toUpperCase()) + ' y ' + partes[partes.length - 1]) + '.' : '';
   $('#plCal').hidden = plVista !== 'cal'; $('#plMetas').hidden = plVista !== 'metas'; $('#plPrest').hidden = plVista !== 'prest'; $('#plTrading').hidden = plVista !== 'trading';
   if (plVista === 'cal') renderCal(); else if (plVista === 'metas') renderMetas(); else if (plVista === 'prest') renderPrest(); else renderTrading();
 }
@@ -5656,7 +5880,7 @@ function eventosMes(y, m){
     }
   });
   const mesRef = new Date(y, m, 1);
-  state.fijos.forEach(f => { const pg = pagoDe(f, mesRef);
+  (MP().fijos ? state.fijos : []).forEach(f => { const pg = pagoDe(f, mesRef);
     add(Math.min(f.dia, dim), { tipo: 'fijo', ico: (CAT[f.cat] || CAT.otros).ico, svg: (CAT[f.cat] || CAT.otros).svg, t: f.nombre, monto: f.monto, fijo: f, ok: !!pg,
       nota: pg ? `fijo de cada mes · pagado el ${fmtD(parse(pg.fecha), { day: 'numeric', month: 'short' })}` : 'fijo de cada mes · se cobra este día', tarde: !pg && new Date(y, m, Math.min(f.dia, dim)) < hoy }); });
   progDe().forEach(pp => { const d = ocurrencia(pp, y, m); if (!d) return; const pg = pagoProg(pp, y, m);
@@ -6175,7 +6399,10 @@ const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes'
 function aliasTarjetas(){
   const stop = new Set(['santander', 'tarjeta', 'unique', 'rewards', 'credito', 'de', 'la', 'el', 'v', 'mx', 'bank', 'banco']), cuenta = {}, de = {};
   state.tarjetas.forEach(t => {
-    const ws = new Set(sinAcentos(t.nombre).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !stop.has(w)));
+    const todas = sinAcentos(t.nombre).split(/[^a-z0-9]+/).filter(w => w && !stop.has(w));
+    // nombres cortos como "Nu" o "Hey" también cuentan (si no son palabras comunes)
+    const comunes = new Set(['mi', 'tu', 'su', 'en', 'al', 'un', 'yo', 'es', 'lo', 'le', 'se', 'ya', 'no', 'si', 'me', 'te', 'ok']);
+    const ws = new Set(todas.filter(w => w.length >= 3 || (w.length === 2 && !comunes.has(w) && !/^\d+$/.test(w))));
     if (t.term) ws.add(String(t.term));
     ws.forEach(w => { cuenta[w] = (cuenta[w] || 0) + 1; de[w] = t.id; });
   });
@@ -6376,7 +6603,7 @@ function renderAtajos(){
        p ? `${p.t.nombre.replace(/^Santander\s+/, '')}: ${cuandoTxt(p.s.diasLimite)}` : `Próximos cortes ${money0.format(t.est)}`, 'tarjetas');
     else mk('', 'Tarjetas · próximo pago', money.format(t.est), 'Cortes al corriente ✓', 'tarjetas');
   } else if (MP().tarjetas) mk('', 'Tarjetas', 'Agregar', 'Corte, MSI y pagos', 'tarjetas');
-  if (f){
+  if (!MP().fijos){} else if (f){
     mk(f.urg ? 'warn' : '', `Fijos · falta apartar`, money.format(Math.max(0, f.falta)),
        f.urg ? `${f.urg} ${f.urg === 1 ? 'pago' : 'pagos'} en 3 días o menos` : (f.falta <= 0 ? 'Todo listo este mes ✓' : `de ${money0.format(f.total)} en ${f.nombreMes}`), 'fijos');
   } else mk('', 'Gastos fijos', 'Agregar', 'Membresías y servicios', 'fijos');
